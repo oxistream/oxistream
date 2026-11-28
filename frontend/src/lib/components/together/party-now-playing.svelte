@@ -55,34 +55,38 @@
 	data-testid="party-current"
 >
 	{#if current && video}
-		<a href={resolve(`/watch?v=${video.id}`)} class="group/video block rounded-lg" tabindex="-1">
-			<VideoThumbnail
-				src={video.thumbnailUrl}
-				durationSeconds={playback ? undefined : video.durationSeconds}
-			/>
-		</a>
-		{#if playback}
-			<div class="flex items-center gap-2 px-1">
+		<div class="group/video relative">
+			<a href={resolve(`/watch?v=${video.id}`)} class="block rounded-lg" tabindex="-1">
+				<VideoThumbnail
+					src={video.thumbnailUrl}
+					durationSeconds={playback ? undefined : video.durationSeconds}
+				/>
+			</a>
+			{#if playback}
 				<div
-					class="h-1 flex-1 overflow-hidden rounded-full bg-sidebar-accent"
-					role="progressbar"
-					aria-label={m.party_progress()}
-					aria-valuemin={0}
-					aria-valuemax={Math.round(duration)}
-					aria-valuenow={Math.round(position)}
-					aria-valuetext={formatDurationLong(Math.floor(position), locale)}
-					data-testid="party-progress"
+					class="pointer-events-none absolute inset-0 flex flex-col justify-end overflow-hidden rounded-lg"
 				>
-					<div class="h-full rounded-full bg-primary" style:width="{percent}%"></div>
+					<span
+						class="ms-auto me-1.5 mb-1.5 rounded-sm bg-overlay px-1.5 py-px text-xs font-medium whitespace-nowrap text-overlay-foreground tabular-nums"
+						data-testid="party-time"
+					>
+						{time}
+					</span>
+					<div
+						class="h-1 bg-white/35"
+						role="progressbar"
+						aria-label={m.party_progress()}
+						aria-valuemin={0}
+						aria-valuemax={Math.round(duration)}
+						aria-valuenow={Math.round(position)}
+						aria-valuetext={formatDurationLong(Math.floor(position), locale)}
+						data-testid="party-progress"
+					>
+						<div class="h-full bg-primary" style:width="{percent}%"></div>
+					</div>
 				</div>
-				<span
-					class="shrink-0 text-xs whitespace-nowrap text-muted-foreground tabular-nums"
-					data-testid="party-time"
-				>
-					{time}
-				</span>
-			</div>
-		{/if}
+			{/if}
+		</div>
 		<div class="flex min-w-0 flex-col gap-0.5 px-1">
 			<a
 				href={resolve(`/watch?v=${video.id}`)}

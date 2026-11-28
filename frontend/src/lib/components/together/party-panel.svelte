@@ -76,6 +76,7 @@
 	});
 
 	const unread = $derived(party.unread);
+	const library = $derived(session.user !== null && party.canAdd);
 	const permissionOptions: { value: RoomPermission; label: () => string }[] = [
 		{ value: 'everyone', label: m.party_permission_everyone },
 		{ value: 'host', label: m.party_permission_host }
@@ -168,8 +169,35 @@
 	}
 </script>
 
-{#snippet count(value: number)}
-	<span class="text-xs text-muted-foreground tabular-nums">{formatNumber(value, locale)}</span>
+{#snippet controls()}
+	{#if library}
+		<PartyLibrary {queued} onadd={(id) => party.add(id)} onaddmany={(ids) => party.addMany(ids)} />
+	{/if}
+	{#if party.canControl}
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			class="ms-auto text-muted-foreground hover:text-foreground"
+			aria-label={m.party_shuffle()}
+			title={m.party_shuffle()}
+			disabled={queue.length < 2}
+			onclick={() => party.shuffle()}
+			data-testid="party-shuffle"
+		>
+			<ShuffleIcon />
+		</Button>
+		<label
+			class="flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
+		>
+			{m.party_autoplay()}
+			<Switch
+				size="sm"
+				checked={party.room?.autoplay ?? false}
+				onCheckedChange={(enabled) => party.setAutoplay(enabled)}
+				data-testid="party-autoplay"
+			/>
+		</label>
+	{/if}
 {/snippet}
 
 <div class="relative flex min-h-0 flex-1 flex-col" data-testid="party-panel">
@@ -177,7 +205,7 @@
 	<p
 		class={cn(
 			'pointer-events-none absolute inset-x-3 bottom-3 z-20 truncate rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md empty:hidden',
-			party.tab === 'chat' && 'bottom-24'
+			party.tab === 'chat' && 'bottom-28'
 		)}
 		role="status"
 		data-testid="party-presence"
@@ -199,8 +227,8 @@
 				<button
 					type="button"
 					class="me-1 flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-					aria-label="{m.party_show_members()} ({formatNumber(participants.length, locale)})"
-					title={m.party_show_members()}
+					aria-label="{m.party_show_viewers()} ({formatNumber(participants.length, locale)})"
+					title={m.party_show_viewers()}
 					onclick={() => (party.tab = 'members')}
 					data-testid="party-avatars"
 				>
@@ -301,14 +329,13 @@
 				{addedMessage ?? ''}
 			</p>
 
-			<Tabs.Root bind:value={party.tab} class="gap-1">
+			<Tabs.Root bind:value={party.tab} class="flex-1 gap-1">
 				<Tabs.List
 					variant="line"
 					class="sticky top-0 z-10 w-full shrink-0 [scrollbar-width:none] justify-start gap-0 overflow-x-auto bg-sidebar px-0.5"
 				>
 					<Tabs.Trigger value="queue" class="flex-none gap-1 px-1" data-testid="party-tab-queue">
 						{m.party_queue()}
-						{@render count(queue.length)}
 					</Tabs.Trigger>
 					<Tabs.Trigger value="chat" class="flex-none gap-1 px-1" data-testid="party-tab-chat">
 						{m.party_chat()}
@@ -338,54 +365,20 @@
 						class="flex-none gap-1 px-1"
 						data-testid="party-tab-members"
 					>
-						{m.party_members()}
-						{@render count(participants.length)}
+						{m.party_viewers()}
 					</Tabs.Trigger>
 				</Tabs.List>
 				<Tabs.Content value="queue" class="flex flex-col gap-1">
-					{@const library = session.user !== null && party.canAdd}
-					{#if party.canAdd || party.canControl}
-						<div class="flex flex-col gap-1 px-1 pt-1">
-							{#if party.canAdd}
-								<PartyAdd {queued} onadd={(id) => party.add(id)} />
-							{/if}
-							{#if library || party.canControl}
-								<div class="flex items-center gap-1">
-									{#if library}
-										<PartyLibrary
-											{queued}
-											onadd={(id) => party.add(id)}
-											onaddmany={(ids) => party.addMany(ids)}
-										/>
-									{/if}
-									{#if party.canControl}
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											class="ms-auto text-muted-foreground hover:text-foreground"
-											aria-label={m.party_shuffle()}
-											title={m.party_shuffle()}
-											disabled={queue.length < 2}
-											onclick={() => party.shuffle()}
-											data-testid="party-shuffle"
-										>
-											<ShuffleIcon />
-										</Button>
-										<label
-											class="flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
-										>
-											{m.party_autoplay()}
-											<Switch
-												size="sm"
-												checked={party.room?.autoplay ?? false}
-												onCheckedChange={(enabled) => party.setAutoplay(enabled)}
-												data-testid="party-autoplay"
-											/>
-										</label>
-									{/if}
-								</div>
-							{/if}
+					{#if party.canAdd}
+						<div class="px-1 pt-1 pb-1">
+							<PartyAdd
+								{queued}
+								onadd={(id) => party.add(id)}
+								toolbar={library || party.canControl ? controls : undefined}
+							/>
 						</div>
+					{:else if party.canControl}
+						<div class="flex items-center gap-1 px-1 pt-1">{@render controls()}</div>
 					{/if}
 					{#if queue.length > 0 || !upNext}
 						<PartyQueue
@@ -406,8 +399,9 @@
 						/>
 					{/if}
 				</Tabs.Content>
-				<Tabs.Content value="chat">
+				<Tabs.Content value="chat" class="flex flex-col">
 					<PartyChat
+						class="flex-1"
 						messages={party.chat}
 						disabled={party.status !== 'open'}
 						onsend={(text) => party.sendChat(text)}
