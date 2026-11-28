@@ -41,12 +41,12 @@
 	};
 </script>
 
-<ul class={cn('flex flex-col gap-0.5', className)} data-testid="party-members">
+<ul class={cn('-mx-2 flex flex-col', className)} data-testid="party-members">
 	{#each participants as person (person.id)}
 		{@const sync = person.sync ? syncs[person.sync] : null}
 		{@const place = person.place ? places[person.place]() : null}
 		<li
-			class="flex h-11 items-center gap-2.5 rounded-md px-2 transition-colors hover:bg-sidebar-accent"
+			class="flex h-12 items-center gap-3 rounded-md ps-2 pe-1 transition-colors hover:bg-sidebar-accent"
 			data-testid="party-member"
 			data-name={person.name}
 			data-sync={person.sync ?? ''}
@@ -81,18 +81,16 @@
 				{/if}
 			</span>
 			{#if person.is_owner}
-				<span
-					class="rounded-full bg-primary/10 px-2 py-0.5 text-[0.6875rem] font-medium text-primary"
-				>
+				<span class="text-xs font-medium text-primary">
 					{m.party_host()}
 				</span>
 			{:else if person.is_guest}
-				<span class="text-[0.6875rem] text-muted-foreground">{m.party_guest()}</span>
+				<span class="text-xs text-muted-foreground">{m.party_guest()}</span>
 			{/if}
 			{#if onresync && person.id === meId}
 				<Button
 					variant="ghost"
-					size="icon-xs"
+					size="icon-sm"
 					class="text-muted-foreground hover:text-foreground"
 					aria-label={m.party_resync()}
 					title={m.party_resync()}
@@ -104,7 +102,7 @@
 			{:else if canKick && !person.is_owner && person.id !== meId}
 				<Button
 					variant="ghost"
-					size="icon-xs"
+					size="icon-sm"
 					class="text-muted-foreground hover:text-destructive"
 					aria-label={m.party_kick({ name: person.name })}
 					title={m.party_kick({ name: person.name })}

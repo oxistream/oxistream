@@ -79,9 +79,9 @@
 
 <div bind:this={root} class={cn('flex flex-col', className)} data-testid="party-chat">
 	{#if messages.length === 0}
-		<p class="px-2 py-1.5 text-sm text-muted-foreground">{m.party_chat_empty()}</p>
+		<p class="py-2 text-sm text-muted-foreground">{m.party_chat_empty()}</p>
 	{:else}
-		<ol class="flex flex-col px-1 pb-2" aria-live="polite" aria-relevant="additions">
+		<ol class="flex flex-col pb-3" aria-live="polite" aria-relevant="additions">
 			{#each messages as message, index (message.id)}
 				{@const joined = continues(messages[index - 1], message)}
 				{@const next = messages[index + 1]}
@@ -96,24 +96,16 @@
 					data-own={message.own ? '' : undefined}
 				>
 					{#if !joined}
-						<p class="mb-0.5 flex max-w-full min-w-0 items-baseline gap-1.5 px-2 text-xs leading-5">
-							{#if !message.own}
+						{#if message.own}
+							<span class="sr-only">{message.name}</span>
+						{:else}
+							<p class="mb-1 flex max-w-full min-w-0 items-baseline gap-1.5 px-3 text-xs leading-4">
 								<span class="truncate font-medium text-foreground">{message.name}</span>
 								{#if message.is_owner}
-									<span class="shrink-0 text-[0.6875rem] font-medium text-primary">
-										{m.party_host()}
-									</span>
+									<span class="shrink-0 font-medium text-primary">{m.party_host()}</span>
 								{/if}
-							{:else}
-								<span class="sr-only">{message.name}</span>
-							{/if}
-							<time
-								class="shrink-0 text-muted-foreground tabular-nums"
-								datetime={new Date(message.sent_at).toISOString()}
-							>
-								{clock.format(message.sent_at)}
-							</time>
-						</p>
+							</p>
+						{/if}
 					{/if}
 					<p
 						class={cn(
@@ -128,15 +120,24 @@
 					>
 						{message.text}
 					</p>
+					<!-- Once per group, under its last message. -->
+					{#if !joinedNext}
+						<time
+							class="mt-1 px-3 text-[0.6875rem] leading-4 text-muted-foreground tabular-nums"
+							datetime={new Date(message.sent_at).toISOString()}
+						>
+							{clock.format(message.sent_at)}
+						</time>
+					{/if}
 				</li>
 			{/each}
 		</ol>
 	{/if}
-	<form class="sticky bottom-0 z-10 mt-auto bg-sidebar px-1 pt-1 pb-0.5" onsubmit={submit}>
+	<form class="sticky bottom-0 z-10 mt-auto bg-sidebar pt-2" onsubmit={submit}>
 		<PartyComposer>
 			<input
 				bind:value={text}
-				class="h-11 w-full min-w-0 rounded-xl bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+				class="h-10 w-full min-w-0 rounded-lg bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
 				maxlength={MAX_CHAT_LENGTH}
 				placeholder={m.party_chat_placeholder()}
 				aria-label={m.party_chat_label()}

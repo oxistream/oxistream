@@ -27,7 +27,7 @@
 >
 	<h3
 		id="{uid}-heading"
-		class="flex h-8 items-center px-2 text-xs font-medium text-sidebar-foreground/70"
+		class="flex h-8 items-center text-xs font-medium text-sidebar-foreground/70"
 	>
 		{m.party_up_next()}
 	</h3>
@@ -46,14 +46,14 @@
 	{#if onplay}
 		<button
 			type="button"
-			class="group/video flex min-w-0 items-start gap-2 rounded-md p-1.5 text-start transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
+			class="group/video -mx-2 flex min-w-0 items-start gap-3 rounded-md p-2 text-start transition-colors outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-ring"
 			title={m.party_play_now_hint()}
 			onclick={onplay}
 		>
 			{@render content()}
 		</button>
 	{:else}
-		<div class="group/video flex min-w-0 items-start gap-2 rounded-md p-1.5">
+		<div class="group/video -mx-2 flex min-w-0 items-start gap-3 rounded-md p-2">
 			{@render content()}
 		</div>
 	{/if}

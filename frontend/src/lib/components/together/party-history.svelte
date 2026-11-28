@@ -34,19 +34,17 @@
 
 <div class={cn('flex flex-col', className)} data-testid="party-history">
 	{#if history.length === 0}
-		<p class="px-2 py-1.5 text-sm text-muted-foreground">{m.party_history_empty()}</p>
+		<p class="py-2 text-sm text-muted-foreground">{m.party_history_empty()}</p>
 	{:else}
-		<ol class="flex flex-col gap-0.5">
+		<ol class="-mx-2 flex flex-col">
 			{#each history as item (item.id)}
 				{@const video = toVideo(item.video)}
 				{@const isQueued = queued.has(video.id)}
 				{@const playable = canPlay(item)}
-				{@const rowClass = cn(
-					'flex min-w-0 flex-1 items-start gap-2 rounded-md p-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring',
-					(playable || canQueue) && 'pe-9'
-				)}
+				{@const rowClass =
+					'flex min-w-0 flex-1 items-start gap-3 rounded-md p-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring'}
 				<li
-					class="group/video relative flex rounded-md transition-colors hover:bg-sidebar-accent"
+					class="group/video flex items-center rounded-md transition-colors hover:bg-sidebar-accent"
 					data-testid="party-history-item"
 				>
 					{#snippet content()}
@@ -81,8 +79,8 @@
 						<DropdownMenu.Root>
 							<DropdownMenu.Trigger
 								class={cn(
-									buttonVariants({ variant: 'ghost', size: 'icon-xs' }),
-									'absolute end-1.5 top-1.5 text-muted-foreground hover:text-foreground data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground'
+									buttonVariants({ variant: 'ghost', size: 'icon-sm' }),
+									'me-1 shrink-0 text-muted-foreground hover:text-foreground data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground'
 								)}
 								aria-label={m.queue_item_actions({ title: video.title })}
 								title={m.queue_item_actions({ title: video.title })}

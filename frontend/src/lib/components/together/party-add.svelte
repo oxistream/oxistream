@@ -142,7 +142,7 @@
 				aria-controls={showResults ? `${uid}-results` : undefined}
 				aria-invalid={notice === 'not_video' || undefined}
 				aria-busy={resolving}
-				class="h-12 w-full min-w-0 rounded-xl bg-transparent ps-9 pe-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+				class="h-10 w-full min-w-0 rounded-lg bg-transparent ps-9 pe-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
 				{onpaste}
 				onkeydown={(event) => {
 					if (event.key === 'Escape' && query) {
@@ -162,7 +162,7 @@
 				: ''}
 	</p>
 	{#if notice === 'not_video'}
-		<p class="px-1 text-xs font-medium text-destructive" aria-hidden="true">
+		<p class="text-xs font-medium text-destructive" aria-hidden="true">
 			{m.party_add_not_video()}
 		</p>
 	{/if}
@@ -170,17 +170,17 @@
 		<div id="{uid}-results" class="flex flex-col" data-testid="party-add-results">
 			{#if search.isPending}
 				{#each { length: 3 }, i (i)}
-					<div class="flex items-center gap-2 p-1">
+					<div class="flex items-center gap-2 py-1">
 						<Skeleton class="aspect-video w-20 rounded-md" />
 						<Skeleton class="h-3 flex-1" />
 					</div>
 				{/each}
 			{:else if search.isError}
-				<p class="px-1 py-1 text-xs text-muted-foreground">{m.party_add_failed()}</p>
+				<p class="py-1 text-xs text-muted-foreground">{m.party_add_failed()}</p>
 			{:else if results.length === 0}
-				<p class="px-1 py-1 text-xs text-muted-foreground">{m.party_add_none()}</p>
+				<p class="py-1 text-xs text-muted-foreground">{m.party_add_none()}</p>
 			{:else}
-				<ul class="flex flex-col">
+				<ul class="-mx-1 flex flex-col">
 					{#each results as video (video.id)}
 						<li>
 							<PartyPick
