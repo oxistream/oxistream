@@ -5,9 +5,11 @@
 	import QrCodeIcon from '@lucide/svelte/icons/qr-code';
 	import ShareIcon from '@lucide/svelte/icons/share';
 	import { onMount } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 	import QrCode from './qr-code.svelte';
@@ -16,6 +18,7 @@
 
 	let copied = $state(false);
 	let qrOpen = $state(false);
+	let linkOpen = $state(false);
 	let canShare = $state(false);
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -24,15 +27,44 @@
 		return () => clearTimeout(timer);
 	});
 
-	async function copy() {
+	// Without a secure context (plain-HTTP LAN) there is no Clipboard API.
+	function copyLegacy(): boolean {
+		const area = document.createElement('textarea');
+		area.value = url;
+		area.setAttribute('readonly', '');
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		document.body.append(area);
+		area.select();
 		try {
-			await navigator.clipboard.writeText(url);
-			copied = true;
-			clearTimeout(timer);
-			timer = setTimeout(() => (copied = false), 2000);
+			return document.execCommand('copy');
 		} catch {
-			window.prompt(m.party_share_prompt(), url);
+			return false;
+		} finally {
+			area.remove();
 		}
+	}
+
+	async function copy() {
+		let done: boolean;
+		if (navigator.clipboard?.writeText) {
+			try {
+				await navigator.clipboard.writeText(url);
+				done = true;
+			} catch {
+				done = copyLegacy();
+			}
+		} else {
+			done = copyLegacy();
+		}
+		if (!done) {
+			linkOpen = true;
+			return;
+		}
+		copied = true;
+		toast.success(m.party_copied());
+		clearTimeout(timer);
+		timer = setTimeout(() => (copied = false), 2000);
 	}
 
 	async function share() {
@@ -84,7 +116,6 @@
 		{/if}
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
-<span class="sr-only" aria-live="polite">{copied ? m.party_copied() : ''}</span>
 
 <Dialog.Root bind:open={qrOpen}>
 	<Dialog.Content class="gap-4 sm:max-w-xs">
@@ -95,5 +126,22 @@
 		<p class="truncate text-center font-mono text-xs text-muted-foreground" title={url}>
 			{url}
 		</p>
+	</Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root bind:open={linkOpen}>
+	<Dialog.Content class="gap-4 sm:max-w-md">
+		<Dialog.Header>
+			<Dialog.Title>{m.party_copy()}</Dialog.Title>
+			<Dialog.Description>{m.party_share_prompt()}</Dialog.Description>
+		</Dialog.Header>
+		<Input
+			readonly
+			value={url}
+			class="font-mono text-xs"
+			aria-label={m.party_copy()}
+			onfocus={(event) => event.currentTarget.select()}
+			data-testid="party-invite-link"
+		/>
 	</Dialog.Content>
 </Dialog.Root>
