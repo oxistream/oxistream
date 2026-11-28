@@ -3,16 +3,19 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { cn } from '#lib/utils.js';
 	import PartyLibraryContent from './party-library-content.svelte';
 
 	let {
 		queued,
 		onadd,
-		onaddmany
+		onaddmany,
+		class: className
 	}: {
 		queued: Set<string>;
 		onadd: (videoId: string) => void;
 		onaddmany: (videoIds: string[]) => void;
+		class?: string;
 	} = $props();
 
 	let open = $state(false);
@@ -25,7 +28,7 @@
 				{...props}
 				variant="ghost"
 				size="sm"
-				class="whitespace-nowrap text-muted-foreground hover:text-foreground"
+				class={cn('whitespace-nowrap text-muted-foreground hover:text-foreground', className)}
 				data-testid="party-library-open"
 			>
 				<LibraryBigIcon />

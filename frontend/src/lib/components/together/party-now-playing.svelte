@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ClapperboardIcon from '@lucide/svelte/icons/clapperboard';
 	import { resolve } from '$app/paths';
 	import { toVideo } from '#lib/api/mapping.js';
 	import VideoThumbnail from '#lib/components/video/video-thumbnail.svelte';
@@ -51,56 +52,63 @@
 
 <section
 	aria-label={m.party_now_playing()}
-	class={cn('flex flex-col gap-2', className)}
+	class={cn('flex flex-col', className)}
 	data-testid="party-current"
 >
 	{#if current && video}
-		<div class="group/video relative">
-			<a href={resolve(`/watch?v=${video.id}`)} class="block rounded-lg" tabindex="-1">
-				<VideoThumbnail
-					src={video.thumbnailUrl}
-					durationSeconds={playback ? undefined : video.durationSeconds}
-				/>
-			</a>
-			{#if playback}
-				<div
-					class="pointer-events-none absolute inset-0 flex flex-col justify-end overflow-hidden rounded-lg"
-				>
-					<span
-						class="ms-auto me-1.5 mb-1.5 rounded-sm bg-overlay px-1.5 py-px text-xs font-medium whitespace-nowrap text-overlay-foreground tabular-nums"
-						data-testid="party-time"
-					>
-						{time}
-					</span>
+		<div class="group/video flex min-w-0 items-start gap-3">
+			<div class="relative w-32 shrink-0">
+				<a href={resolve(`/watch?v=${video.id}`)} class="block rounded-md" tabindex="-1">
+					<VideoThumbnail
+						src={video.thumbnailUrl}
+						durationSeconds={playback ? undefined : video.durationSeconds}
+						class="rounded-md"
+					/>
+				</a>
+				{#if playback}
 					<div
-						class="h-1 bg-white/35"
-						role="progressbar"
-						aria-label={m.party_progress()}
-						aria-valuemin={0}
-						aria-valuemax={Math.round(duration)}
-						aria-valuenow={Math.round(position)}
-						aria-valuetext={formatDurationLong(Math.floor(position), locale)}
-						data-testid="party-progress"
+						class="pointer-events-none absolute inset-0 flex flex-col justify-end overflow-hidden rounded-md"
 					>
-						<div class="h-full bg-primary" style:width="{percent}%"></div>
+						<span
+							class="ms-auto me-1 mb-1 rounded-sm bg-overlay px-1 text-[0.6875rem] leading-4 font-medium whitespace-nowrap text-overlay-foreground tabular-nums"
+							data-testid="party-time"
+						>
+							{time}
+						</span>
+						<div
+							class="h-1 bg-white/35"
+							role="progressbar"
+							aria-label={m.party_progress()}
+							aria-valuemin={0}
+							aria-valuemax={Math.round(duration)}
+							aria-valuenow={Math.round(position)}
+							aria-valuetext={formatDurationLong(Math.floor(position), locale)}
+							data-testid="party-progress"
+						>
+							<div class="h-full bg-primary" style:width="{percent}%"></div>
+						</div>
 					</div>
-				</div>
-			{/if}
-		</div>
-		<div class="flex min-w-0 flex-col gap-0.5 px-1">
-			<a
-				href={resolve(`/watch?v=${video.id}`)}
-				class="line-clamp-2 text-sm leading-5 font-semibold outline-none hover:underline focus-visible:underline"
-			>
-				{video.title}
-			</a>
-			<p class="truncate text-xs text-muted-foreground">{video.channel.name}</p>
+				{/if}
+			</div>
+			<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+				<a
+					href={resolve(`/watch?v=${video.id}`)}
+					class="line-clamp-2 text-sm leading-5 font-semibold outline-none hover:underline focus-visible:underline"
+				>
+					{video.title}
+				</a>
+				<p class="truncate text-xs text-muted-foreground">{video.channel.name}</p>
+			</div>
 		</div>
 	{:else}
-		<div
-			class="flex h-20 items-center justify-center rounded-lg bg-sidebar-accent text-sm text-muted-foreground"
-		>
-			{m.party_nothing()}
+		<div class="flex min-w-0 items-center gap-3">
+			<span
+				class="flex aspect-video w-32 shrink-0 items-center justify-center rounded-md bg-sidebar-accent text-muted-foreground"
+				aria-hidden="true"
+			>
+				<ClapperboardIcon class="size-5" />
+			</span>
+			<p class="text-sm text-muted-foreground">{m.party_nothing()}</p>
 		</div>
 	{/if}
 </section>

@@ -41,24 +41,8 @@
 	let autoplay = $state(true);
 </script>
 
-{#snippet composerTools()}
-	<PartyLibrary queued={new Set()} onadd={() => {}} onaddmany={() => {}} />
-	<Button
-		variant="ghost"
-		size="icon-sm"
-		class="ms-auto text-muted-foreground"
-		aria-label={m.party_shuffle()}
-	>
-		<ShuffleIcon />
-	</Button>
-	<label class="flex h-8 items-center gap-2 px-2 text-sm font-medium text-muted-foreground">
-		{m.party_autoplay()}
-		<Switch size="sm" bind:checked={autoplay} />
-	</label>
-{/snippet}
-
 <Story name="Queue" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyQueue
 			{queue}
 			onremove={(entry) => (queue = queue.filter((e) => e.id !== entry.id))}
@@ -70,32 +54,48 @@
 	</div>
 </Story>
 
+{#snippet composerTools()}
+	<PartyLibrary queued={new Set()} onadd={() => {}} onaddmany={() => {}} />
+	<Button
+		variant="ghost"
+		size="icon-sm"
+		class="ms-auto text-muted-foreground"
+		aria-label={m.party_shuffle()}
+	>
+		<ShuffleIcon />
+	</Button>
+	<label class="flex h-8 items-center gap-2 ps-2 text-sm font-medium text-muted-foreground">
+		{m.party_autoplay()}
+		<Switch size="sm" bind:checked={autoplay} />
+	</label>
+{/snippet}
+
 <Story name="Queue composer" asChild>
-	<div class="max-w-sm bg-sidebar p-2">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyAdd queued={new Set()} onadd={() => {}} toolbar={composerTools} />
 	</div>
 </Story>
 
 <Story name="Queue composer without controls" asChild>
-	<div class="max-w-sm bg-sidebar p-2">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyAdd queued={new Set()} onadd={() => {}} />
 	</div>
 </Story>
 
 <Story name="Queue as member" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyQueue queue={mockRoomQueue} onremove={() => {}} canRemove={(entry) => entry.own} />
 	</div>
 </Story>
 
 <Story name="Chat" asChild>
-	<div class="max-w-sm bg-sidebar p-2">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyChat messages={mockChat} onsend={() => {}} onreact={() => {}} />
 	</div>
 </Story>
 
 <Story name="Chat empty" asChild>
-	<div class="max-w-sm bg-sidebar p-2">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyChat messages={[]} onsend={() => {}} onreact={() => {}} />
 	</div>
 </Story>
@@ -107,13 +107,13 @@
 </Story>
 
 <Story name="Queue empty" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyQueue queue={[]} />
 	</div>
 </Story>
 
 <Story name="History" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyHistory
 			history={mockRoomQueue}
 			queued={new Set([mockRoomQueue[0].video.id])}
@@ -132,13 +132,13 @@
 </Story>
 
 <Story name="Now playing" asChild>
-	<div class="max-w-xs">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyNowPlaying current={mockRoomCurrent} />
 	</div>
 </Story>
 
 <Story name="Now playing with progress" asChild>
-	<div class="max-w-xs">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyNowPlaying
 			current={mockRoomCurrent}
 			playback={{ playing: false, position: 83, positionAt: 0 }}
@@ -147,25 +147,25 @@
 </Story>
 
 <Story name="Up next" asChild>
-	<div class="max-w-xs">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyUpNext video={mockRoomQueue[0].video} />
 	</div>
 </Story>
 
 <Story name="Nothing playing" asChild>
-	<div class="max-w-xs">
+	<div class="max-w-sm bg-sidebar p-4">
 		<PartyNowPlaying current={null} />
 	</div>
 </Story>
 
 <Story name="Viewers as host" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyMembers participants={mockParticipants} meId="p-mara" canKick onkick={() => {}} />
 	</div>
 </Story>
 
 <Story name="Viewers as guest" asChild>
-	<div class="max-w-sm">
+	<div class="max-w-sm bg-sidebar px-4 py-2">
 		<PartyMembers participants={mockParticipants} meId="p-grace" />
 	</div>
 </Story>

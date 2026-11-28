@@ -1,5 +1,6 @@
 <script lang="ts">
 	import GripVerticalIcon from '@lucide/svelte/icons/grip-vertical';
+	import InfinityIcon from '@lucide/svelte/icons/infinity';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { toVideo } from '#lib/api/mapping.js';
 	import { dropIndex, moveItem } from '#lib/api/playlist-order.js';
@@ -142,54 +143,43 @@
 
 <div class={cn('flex flex-col', className)} data-testid="party-queue">
 	{#if queue.length === 0}
-		<p class="px-2 py-1.5 text-sm text-muted-foreground">{m.party_queue_empty()}</p>
+		<p class="py-2 text-sm text-muted-foreground">{m.party_queue_empty()}</p>
 	{:else}
-		<ol bind:this={list} class="flex flex-col gap-0.5">
+		<ol bind:this={list} class="-mx-2 flex flex-col">
 			{#each shown as item (item.id)}
 				{@const video = toVideo(item.video)}
 				{@const index = ordered.indexOf(item)}
 				{@const removable = onremove !== undefined && canRemove(item)}
-				{@const rowClass = cn(
-					'flex min-w-0 flex-1 items-start gap-2 rounded-md p-1.5 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring',
-					onmove && 'ps-0.5',
-					removable && 'pe-8'
-				)}
+				{@const rowClass =
+					'flex min-w-0 flex-1 items-start gap-3 rounded-md p-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring'}
 				<li
 					class={cn(
-						'group/video relative flex rounded-md transition-colors hover:bg-sidebar-accent',
+						'group/video flex items-center rounded-md transition-colors hover:bg-sidebar-accent',
 						drag?.id === item.id && 'z-10 bg-sidebar-accent shadow-md ring-1 ring-border'
 					)}
 					data-testid="party-queue-item"
 				>
-					{#if onmove}
-						<button
-							type="button"
-							class="flex w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
-							aria-label={m.playlist_reorder_handle({ title: video.title })}
-							aria-describedby="{uid}-hint"
-							onpointerdown={(event) => startDrag(event, item, index)}
-							onkeydown={(event) => handleKey(event, item, index)}
-							data-testid="party-queue-handle"
-						>
-							<GripVerticalIcon class="size-4" />
-						</button>
-					{/if}
 					{#snippet content()}
 						{@const addedBy = item.autoplay
 							? m.party_autoplay_added()
 							: m.party_added_by({ name: item.added_by })}
-						<span class="relative w-28 shrink-0">
+						<span class="relative w-24 shrink-0">
 							<VideoThumbnail src={video.thumbnailUrl} class="rounded-md" />
+							<!-- Who added it on the start, the duration on the end; the name gives way. -->
 							<span
 								class="absolute inset-x-1 bottom-1 flex items-end gap-1 text-[0.6875rem] leading-4 font-medium text-overlay-foreground"
 								aria-hidden="true"
 							>
 								<span
-									class="min-w-0 truncate rounded-sm bg-overlay px-1"
+									class="flex h-4 min-w-0 items-center rounded-sm bg-overlay px-1"
 									title={addedBy}
 									data-testid="party-queue-added-by"
 								>
-									{item.autoplay ? m.party_autoplay() : item.added_by}
+									{#if item.autoplay}
+										<InfinityIcon class="size-3" />
+									{:else}
+										<span class="truncate">{item.added_by}</span>
+									{/if}
 								</span>
 								{#if video.durationSeconds !== undefined}
 									<span class="ms-auto shrink-0 rounded-sm bg-overlay px-1 tabular-nums">
@@ -216,18 +206,35 @@
 					{:else}
 						<div class={rowClass}>{@render content()}</div>
 					{/if}
-					{#if removable}
-						<Button
-							variant="ghost"
-							size="icon-xs"
-							class="absolute end-1.5 top-1.5 text-muted-foreground hover:text-destructive"
-							aria-label={m.party_remove()}
-							title={m.party_remove()}
-							onclick={() => onremove?.(item)}
-							data-testid="party-queue-remove"
-						>
-							<XIcon />
-						</Button>
+					{#if removable || onmove}
+						<span class="flex shrink-0 items-center gap-0.5 pe-1">
+							{#if removable}
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									class="text-muted-foreground hover:text-destructive"
+									aria-label={m.party_remove()}
+									title={m.party_remove()}
+									onclick={() => onremove?.(item)}
+									data-testid="party-queue-remove"
+								>
+									<XIcon />
+								</Button>
+							{/if}
+							{#if onmove}
+								<button
+									type="button"
+									class="flex h-8 w-6 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+									aria-label={m.playlist_reorder_handle({ title: video.title })}
+									aria-describedby="{uid}-hint"
+									onpointerdown={(event) => startDrag(event, item, index)}
+									onkeydown={(event) => handleKey(event, item, index)}
+									data-testid="party-queue-handle"
+								>
+									<GripVerticalIcon class="size-4" />
+								</button>
+							{/if}
+						</span>
 					{/if}
 				</li>
 			{/each}

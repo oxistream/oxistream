@@ -4,6 +4,7 @@
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import PlusIcon from '@lucide/svelte/icons/plus';
 	import ShuffleIcon from '@lucide/svelte/icons/shuffle';
+	import UsersRoundIcon from '@lucide/svelte/icons/users-round';
 	import XIcon from '@lucide/svelte/icons/x';
 	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -15,7 +16,6 @@
 	} from '#lib/api/rooms.js';
 	import SignInActions from '#lib/components/sign-in-actions.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
-	import * as Avatar from '#lib/components/ui/avatar/index.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Sheet from '#lib/components/ui/sheet/index.js';
@@ -30,7 +30,6 @@
 	import type { RoomPermission } from '#lib/together/connection.svelte.js';
 	import { party } from '#lib/together/party.svelte.js';
 	import { cn } from '#lib/utils.js';
-	import { initials } from '#lib/video.js';
 	import { addErrorMessage } from './errors.js';
 	import PartyAdd from './party-add.svelte';
 	import PartyChat from './party-chat.svelte';
@@ -44,7 +43,6 @@
 	import ShareButton from './share-button.svelte';
 
 	const ERROR_VISIBLE_MS = 6000;
-	const AVATARS_SHOWN = 4;
 
 	let {
 		open,
@@ -99,9 +97,6 @@
 	);
 	const serverNow = () => party.connection?.serverNow() ?? Date.now();
 	const participants = $derived(party.participants);
-	const shown = $derived(
-		participants.length > AVATARS_SHOWN ? participants.slice(0, AVATARS_SHOWN - 1) : participants
-	);
 
 	const lastError = $derived(party.connection?.lastError);
 	const errorMessage = $derived(
@@ -171,7 +166,12 @@
 
 {#snippet controls()}
 	{#if library}
-		<PartyLibrary {queued} onadd={(id) => party.add(id)} onaddmany={(ids) => party.addMany(ids)} />
+		<PartyLibrary
+			class={party.canAdd ? undefined : '-ms-1.5'}
+			{queued}
+			onadd={(id) => party.add(id)}
+			onaddmany={(ids) => party.addMany(ids)}
+		/>
 	{/if}
 	{#if party.canControl}
 		<Button
@@ -187,7 +187,7 @@
 			<ShuffleIcon />
 		</Button>
 		<label
-			class="flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
+			class="flex h-8 shrink-0 cursor-pointer items-center gap-2 ps-2 text-sm font-medium whitespace-nowrap text-muted-foreground hover:text-foreground"
 		>
 			{m.party_autoplay()}
 			<Switch
@@ -204,8 +204,8 @@
 	<!-- Floats over the bottom, so nothing moves while it comes and goes. -->
 	<p
 		class={cn(
-			'pointer-events-none absolute inset-x-3 bottom-3 z-20 truncate rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md empty:hidden',
-			party.tab === 'chat' && 'bottom-28'
+			'pointer-events-none absolute start-1/2 bottom-4 z-20 max-w-[calc(100%-2rem)] -translate-x-1/2 truncate rounded-full bg-foreground px-3 py-1 text-xs font-medium text-background shadow-sm empty:hidden rtl:translate-x-1/2',
+			party.tab === 'chat' && 'bottom-30'
 		)}
 		role="status"
 		data-testid="party-presence"
@@ -213,42 +213,29 @@
 		{party.active ? presenceMessage : ''}
 	</p>
 	<!-- The sheet's own close button sits in the top corner, so the row ends before it. -->
-	<header class={cn('flex h-16 shrink-0 items-center gap-1 p-2 ps-4', dialog && 'pe-13')}>
+	<header class={cn('flex h-16 shrink-0 items-center gap-2 ps-4 pe-2', dialog && 'pe-13')}>
 		{#if dialog}
 			<Sheet.Title class="text-base font-semibold">{m.party_heading()}</Sheet.Title>
 		{:else}
 			<h2 class="text-base font-semibold text-foreground">{m.party_heading()}</h2>
 		{/if}
 		{#if party.active}
-			<PartyStatus status={party.status} class="ms-1" />
+			<PartyStatus status={party.status} />
 		{/if}
 		<div class="ms-auto flex items-center gap-1">
 			{#if party.active}
-				<button
-					type="button"
-					class="me-1 flex rounded-full outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+				<Button
+					variant="ghost"
+					size="sm"
+					class="gap-1.5 px-2 text-muted-foreground tabular-nums hover:text-foreground"
 					aria-label="{m.party_show_viewers()} ({formatNumber(participants.length, locale)})"
 					title={m.party_show_viewers()}
 					onclick={() => (party.tab = 'members')}
 					data-testid="party-avatars"
 				>
-					<Avatar.Group class="*:data-[slot=avatar]:ring-sidebar">
-						{#each shown as person (person.id)}
-							<Avatar.Root size="sm" class="bg-sidebar-accent">
-								<Avatar.Fallback
-									class="bg-sidebar-accent text-[0.625rem] font-medium text-sidebar-accent-foreground"
-								>
-									{initials(person.name)}
-								</Avatar.Fallback>
-							</Avatar.Root>
-						{/each}
-						{#if participants.length > shown.length}
-							<Avatar.GroupCount class="size-6 text-[0.625rem] ring-sidebar">
-								+{formatNumber(participants.length - shown.length, locale)}
-							</Avatar.GroupCount>
-						{/if}
-					</Avatar.Group>
-				</button>
+					<UsersRoundIcon />
+					{formatNumber(participants.length, locale)}
+				</Button>
 				<ShareButton url={party.inviteUrl} />
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
@@ -314,71 +301,61 @@
 		</div>
 	</header>
 
-	<div class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 pb-2">
+	<div class="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
 		{#if party.active}
-			<PartyNowPlaying current={party.current} {playback} {serverNow} class="px-2" />
+			<PartyNowPlaying current={party.current} {playback} {serverNow} />
 
 			{#if errorMessage}
-				<p class="px-2 text-sm font-medium text-destructive" role="alert">{errorMessage}</p>
+				<p class="-mt-2 text-sm font-medium text-destructive" role="alert">{errorMessage}</p>
 			{/if}
 			<p
-				class="px-2 text-sm text-muted-foreground empty:hidden"
+				class="-mt-2 text-sm text-muted-foreground empty:hidden"
 				role="status"
 				data-testid="party-batch"
 			>
 				{addedMessage ?? ''}
 			</p>
 
-			<Tabs.Root bind:value={party.tab} class="flex-1 gap-1">
-				<Tabs.List
-					variant="line"
-					class="sticky top-0 z-10 w-full shrink-0 [scrollbar-width:none] justify-start gap-0 overflow-x-auto bg-sidebar px-0.5"
-				>
-					<Tabs.Trigger value="queue" class="flex-none gap-1 px-1" data-testid="party-tab-queue">
-						{m.party_queue()}
-					</Tabs.Trigger>
-					<Tabs.Trigger value="chat" class="flex-none gap-1 px-1" data-testid="party-tab-chat">
-						{m.party_chat()}
-						{#if unread > 0}
-							<span
-								class="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold text-primary-foreground tabular-nums"
-								data-testid="party-chat-unread"
-							>
-								<span aria-hidden="true">
-									{unread > 99 ? '99+' : formatNumber(unread, locale)}
+			<Tabs.Root bind:value={party.tab} class="flex-1 gap-3">
+				<!-- On the panel's ground, so the list scrolls away beneath it. -->
+				<div class="sticky top-0 z-10 -mt-2 bg-sidebar pt-2">
+					<Tabs.List class="w-full [scrollbar-width:none] justify-start overflow-x-auto">
+						<Tabs.Trigger value="queue" class="flex-auto px-1.5" data-testid="party-tab-queue">
+							{m.party_queue()}
+						</Tabs.Trigger>
+						<Tabs.Trigger value="chat" class="flex-auto px-1.5" data-testid="party-tab-chat">
+							{m.party_chat()}
+							{#if unread > 0}
+								<span
+									class="flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.625rem] leading-none font-semibold text-primary-foreground tabular-nums"
+									data-testid="party-chat-unread"
+								>
+									<span aria-hidden="true">
+										{unread > 99 ? '99+' : formatNumber(unread, locale)}
+									</span>
+									<span class="sr-only">
+										{m.party_chat_unread({ count: formatNumber(unread, locale) })}
+									</span>
 								</span>
-								<span class="sr-only">
-									{m.party_chat_unread({ count: formatNumber(unread, locale) })}
-								</span>
-							</span>
-						{/if}
-					</Tabs.Trigger>
-					<Tabs.Trigger
-						value="history"
-						class="flex-none gap-1 px-1"
-						data-testid="party-tab-history"
-					>
-						{m.party_history()}
-					</Tabs.Trigger>
-					<Tabs.Trigger
-						value="members"
-						class="flex-none gap-1 px-1"
-						data-testid="party-tab-members"
-					>
-						{m.party_viewers()}
-					</Tabs.Trigger>
-				</Tabs.List>
-				<Tabs.Content value="queue" class="flex flex-col gap-1">
+							{/if}
+						</Tabs.Trigger>
+						<Tabs.Trigger value="history" class="flex-auto px-1.5" data-testid="party-tab-history">
+							{m.party_history()}
+						</Tabs.Trigger>
+						<Tabs.Trigger value="members" class="flex-auto px-1.5" data-testid="party-tab-members">
+							{m.party_viewers()}
+						</Tabs.Trigger>
+					</Tabs.List>
+				</div>
+				<Tabs.Content value="queue" class="flex flex-col gap-2">
 					{#if party.canAdd}
-						<div class="px-1 pt-1 pb-1">
-							<PartyAdd
-								{queued}
-								onadd={(id) => party.add(id)}
-								toolbar={library || party.canControl ? controls : undefined}
-							/>
-						</div>
+						<PartyAdd
+							{queued}
+							onadd={(id) => party.add(id)}
+							toolbar={library || party.canControl ? controls : undefined}
+						/>
 					{:else if party.canControl}
-						<div class="flex items-center gap-1 px-1 pt-1">{@render controls()}</div>
+						<div class="flex min-w-0 items-center gap-1">{@render controls()}</div>
 					{/if}
 					{#if queue.length > 0 || !upNext}
 						<PartyQueue
@@ -429,14 +406,14 @@
 				</Tabs.Content>
 			</Tabs.Root>
 		{:else if !session.ready}
-			<Skeleton class="mx-2 h-9" />
+			<Skeleton class="h-9" />
 		{:else if !session.user}
-			<div class="flex flex-col gap-3 px-2">
+			<div class="flex flex-col gap-3">
 				<p class="text-sm text-pretty text-muted-foreground">{m.party_sign_in()}</p>
 				<SignInActions />
 			</div>
 		{:else}
-			<div class="flex flex-col gap-2 px-2">
+			<div class="flex flex-col gap-2">
 				<Button onclick={start} disabled={create.isPending} data-testid="party-start">
 					<PlusIcon />
 					{m.party_start()}
@@ -449,19 +426,19 @@
 			</div>
 
 			{#if rooms.isError}
-				<p class="px-2 text-sm text-muted-foreground">{m.party_yours_error()}</p>
+				<p class="text-sm text-muted-foreground">{m.party_yours_error()}</p>
 			{:else if rooms.data?.length}
 				<section class="flex flex-col" aria-labelledby="{uid}-yours">
 					<h3
 						id="{uid}-yours"
-						class="flex h-8 items-center px-2 text-xs font-medium text-sidebar-foreground/70"
+						class="flex h-8 items-center text-xs font-medium text-sidebar-foreground/70"
 					>
 						{m.party_yours()}
 					</h3>
 					<ul class="flex flex-col gap-0.5">
 						{#each rooms.data as room (room.id)}
 							<li
-								class="flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-sidebar-accent"
+								class="-mx-2 flex items-center gap-3 rounded-md p-2 transition-colors hover:bg-sidebar-accent"
 							>
 								<div class="min-w-0 flex-1">
 									<p class="truncate text-sm font-medium">
