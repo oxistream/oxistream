@@ -8,7 +8,13 @@
 		mockRoomQueue
 	} from '#lib/mocks/together.js';
 	import { mockVideos } from '#lib/mocks/videos.js';
+	import ShuffleIcon from '@lucide/svelte/icons/shuffle';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
+	import { m } from '#lib/paraglide/messages.js';
 	import JoinForm from './join-form.svelte';
+	import PartyAdd from './party-add.svelte';
+	import PartyLibrary from './party-library.svelte';
 	import PartyChat from './party-chat.svelte';
 	import PartyElsewhere from './party-elsewhere.svelte';
 	import PartyHistory from './party-history.svelte';
@@ -32,7 +38,24 @@
 <script lang="ts">
 	let queue = $state(mockRoomQueue);
 	let queued = $state<'added' | null>(null);
+	let autoplay = $state(true);
 </script>
+
+{#snippet composerTools()}
+	<PartyLibrary queued={new Set()} onadd={() => {}} onaddmany={() => {}} />
+	<Button
+		variant="ghost"
+		size="icon-sm"
+		class="ms-auto text-muted-foreground"
+		aria-label={m.party_shuffle()}
+	>
+		<ShuffleIcon />
+	</Button>
+	<label class="flex h-8 items-center gap-2 px-2 text-sm font-medium text-muted-foreground">
+		{m.party_autoplay()}
+		<Switch size="sm" bind:checked={autoplay} />
+	</label>
+{/snippet}
 
 <Story name="Queue" asChild>
 	<div class="max-w-sm">
@@ -44,6 +67,18 @@
 				queue = [...rest.slice(0, to), entry, ...rest.slice(to)];
 			}}
 		/>
+	</div>
+</Story>
+
+<Story name="Queue composer" asChild>
+	<div class="max-w-sm bg-sidebar p-2">
+		<PartyAdd queued={new Set()} onadd={() => {}} toolbar={composerTools} />
+	</div>
+</Story>
+
+<Story name="Queue composer without controls" asChild>
+	<div class="max-w-sm bg-sidebar p-2">
+		<PartyAdd queued={new Set()} onadd={() => {}} />
 	</div>
 </Story>
 
@@ -123,13 +158,13 @@
 	</div>
 </Story>
 
-<Story name="Members as host" asChild>
+<Story name="Viewers as host" asChild>
 	<div class="max-w-sm">
 		<PartyMembers participants={mockParticipants} meId="p-mara" canKick onkick={() => {}} />
 	</div>
 </Story>
 
-<Story name="Members as guest" asChild>
+<Story name="Viewers as guest" asChild>
 	<div class="max-w-sm">
 		<PartyMembers participants={mockParticipants} meId="p-grace" />
 	</div>

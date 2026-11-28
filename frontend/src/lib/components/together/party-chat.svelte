@@ -2,7 +2,6 @@
 	import SendHorizontalIcon from '@lucide/svelte/icons/send-horizontal';
 	import { tick } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { formatNumber } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
@@ -13,6 +12,7 @@
 		type RoomReaction
 	} from '#lib/together/connection.svelte.js';
 	import { cn } from '#lib/utils.js';
+	import PartyComposer from './party-composer.svelte';
 
 	/** Within this distance of the bottom, new messages keep the chat scrolled down. */
 	const STICK_PX = 80;
@@ -81,25 +81,31 @@
 	{#if messages.length === 0}
 		<p class="px-2 py-1.5 text-sm text-muted-foreground">{m.party_chat_empty()}</p>
 	{:else}
-		<ol class="flex flex-col px-2 pb-1" aria-live="polite" aria-relevant="additions">
+		<ol class="flex flex-col px-1 pb-2" aria-live="polite" aria-relevant="additions">
 			{#each messages as message, index (message.id)}
 				{@const joined = continues(messages[index - 1], message)}
+				{@const next = messages[index + 1]}
+				{@const joinedNext = next !== undefined && continues(message, next)}
 				<li
-					class={cn('flex min-w-0 flex-col', !joined && index > 0 && 'mt-2.5')}
+					class={cn(
+						'flex min-w-0 flex-col',
+						message.own ? 'items-end' : 'items-start',
+						joined ? 'mt-0.5' : index > 0 && 'mt-3'
+					)}
 					data-testid="party-chat-message"
 					data-own={message.own ? '' : undefined}
 				>
 					{#if !joined}
-						<p class="flex min-w-0 items-baseline gap-1.5 text-xs leading-5">
-							<span
-								class={cn('truncate font-medium', message.own ? 'text-primary' : 'text-foreground')}
-							>
-								{message.name}
-							</span>
-							{#if message.is_owner}
-								<span class="shrink-0 text-[0.6875rem] font-medium text-primary">
-									{m.party_host()}
-								</span>
+						<p class="mb-0.5 flex max-w-full min-w-0 items-baseline gap-1.5 px-2 text-xs leading-5">
+							{#if !message.own}
+								<span class="truncate font-medium text-foreground">{message.name}</span>
+								{#if message.is_owner}
+									<span class="shrink-0 text-[0.6875rem] font-medium text-primary">
+										{m.party_host()}
+									</span>
+								{/if}
+							{:else}
+								<span class="sr-only">{message.name}</span>
 							{/if}
 							<time
 								class="shrink-0 text-muted-foreground tabular-nums"
@@ -109,32 +115,28 @@
 							</time>
 						</p>
 					{/if}
-					<p class="text-sm leading-5 text-pretty [overflow-wrap:anywhere]">{message.text}</p>
+					<p
+						class={cn(
+							'max-w-[85%] rounded-2xl px-3 py-1.5 text-sm leading-5 text-pretty [overflow-wrap:anywhere]',
+							message.own
+								? 'bg-primary/15 text-foreground dark:bg-primary/25'
+								: 'bg-sidebar-accent text-sidebar-accent-foreground',
+							message.own
+								? [joined && 'rounded-se-md', joinedNext && 'rounded-ee-md']
+								: [joined && 'rounded-ss-md', joinedNext && 'rounded-es-md']
+						)}
+					>
+						{message.text}
+					</p>
 				</li>
 			{/each}
 		</ol>
 	{/if}
-	<div class="sticky bottom-0 z-10 flex flex-col gap-1 bg-sidebar px-1 pt-1.5 pb-0.5">
-		<div class="flex items-center gap-0.5" role="group" aria-label={m.party_reactions()}>
-			{#each REACTIONS as reaction (reaction.id)}
-				<Button
-					variant="ghost"
-					size="icon-sm"
-					class="text-base"
-					aria-label={reaction.label()}
-					title={reaction.label()}
-					{disabled}
-					onclick={() => onreact(reaction.id)}
-					data-testid="party-react-{reaction.id}"
-				>
-					<span aria-hidden="true">{reaction.emoji}</span>
-				</Button>
-			{/each}
-		</div>
-		<form class="flex items-center gap-1" onsubmit={submit}>
-			<Input
+	<form class="sticky bottom-0 z-10 mt-auto bg-sidebar px-1 pt-1 pb-0.5" onsubmit={submit}>
+		<PartyComposer>
+			<input
 				bind:value={text}
-				class="h-8"
+				class="h-11 w-full min-w-0 rounded-xl bg-transparent px-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
 				maxlength={MAX_CHAT_LENGTH}
 				placeholder={m.party_chat_placeholder()}
 				aria-label={m.party_chat_label()}
@@ -142,22 +144,40 @@
 				enterkeyhint="send"
 				data-testid="party-chat-input"
 			/>
-			<Button
-				type="submit"
-				size="icon-sm"
-				class="shrink-0"
-				disabled={disabled || !text.trim()}
-				aria-label={m.party_chat_send()}
-				title={m.party_chat_send()}
-				data-testid="party-chat-send"
-			>
-				<SendHorizontalIcon />
-			</Button>
-		</form>
-		{#if remaining <= COUNT_FROM}
-			<p class="px-1 text-end text-xs text-muted-foreground tabular-nums" aria-live="polite">
-				{formatNumber(remaining, locale)}
-			</p>
-		{/if}
-	</div>
+			{#snippet toolbar()}
+				<div class="flex min-w-0 items-center" role="group" aria-label={m.party_reactions()}>
+					{#each REACTIONS as reaction (reaction.id)}
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							class="text-base"
+							aria-label={reaction.label()}
+							title={reaction.label()}
+							{disabled}
+							onclick={() => onreact(reaction.id)}
+							data-testid="party-react-{reaction.id}"
+						>
+							<span aria-hidden="true">{reaction.emoji}</span>
+						</Button>
+					{/each}
+				</div>
+				{#if remaining <= COUNT_FROM}
+					<span class="ms-auto text-xs text-muted-foreground tabular-nums" aria-live="polite">
+						{formatNumber(remaining, locale)}
+					</span>
+				{/if}
+				<Button
+					type="submit"
+					size="icon-sm"
+					class={cn('shrink-0 rounded-lg', remaining > COUNT_FROM && 'ms-auto')}
+					disabled={disabled || !text.trim()}
+					aria-label={m.party_chat_send()}
+					title={m.party_chat_send()}
+					data-testid="party-chat-send"
+				>
+					<SendHorizontalIcon />
+				</Button>
+			{/snippet}
+		</PartyComposer>
+	</form>
 </div>

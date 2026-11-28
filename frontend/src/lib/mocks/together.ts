@@ -44,6 +44,24 @@ export const mockChat: RoomChatMessage[] = [
 		own: false,
 		text: 'https://www.youtube.com/watch?v=aqz-KE-bpKQ#averyveryverylongunbrokenfragment',
 		sent_at: chatStart + 120_000
+	},
+	{
+		id: 5,
+		name: 'mara',
+		is_owner: true,
+		is_guest: false,
+		own: true,
+		text: 'sure, queued it',
+		sent_at: chatStart + 150_000
+	},
+	{
+		id: 6,
+		name: 'mara',
+		is_owner: true,
+		is_guest: false,
+		own: true,
+		text: 'autoplay is on too',
+		sent_at: chatStart + 160_000
 	}
 ];
 
@@ -53,12 +71,12 @@ export const mockFloating: FloatingReaction[] = [
 	{ key: 3, reaction: 'fire', x: 76 }
 ];
 
-function entry(index: number, addedBy: string): RoomQueueEntry {
+function entry(index: number, addedBy: string, autoplay = false): RoomQueueEntry {
 	const v = mockVideos[index];
 	return {
 		id: 100 + index,
 		added_by: addedBy,
-		autoplay: false,
+		autoplay,
 		own: addedBy === 'mara',
 		video: {
 			id: v.id,
@@ -88,7 +106,8 @@ export const mockRoomCurrent = entry(0, 'mara');
 export const mockRoomQueue: RoomQueueEntry[] = [
 	entry(1, 'Grace'),
 	entry(2, 'mara'),
-	entry(3, 'Ada')
+	entry(3, 'Ada Lovelace-Byron of Ockham'),
+	entry(4, '', true)
 ];
 
 export const mockParticipants: RoomParticipant[] = [

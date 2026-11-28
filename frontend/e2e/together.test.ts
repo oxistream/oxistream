@@ -584,7 +584,7 @@ test('two people stay in sync and the queue plays in order', async ({ browser })
 		new RegExp(`/party/${ROOM}$`)
 	);
 	await expect(hostPanel.getByTestId('party-current')).toContainText(title(FIRST));
-	await expect(hostPanel.getByTestId('party-tab-members')).toHaveText(/Members\s*2/);
+	await expect(hostPanel.getByTestId('party-tab-members')).toHaveText('Viewers');
 	await hostPanel.getByTestId('party-avatars').click();
 	const people = hostPanel.getByTestId('party-members');
 	await expect(people.getByText('Grace')).toBeVisible();
@@ -624,7 +624,12 @@ test('two people stay in sync and the queue plays in order', async ({ browser })
 	await expect(guest.getByTestId('add-to-party')).toHaveText('Added to party');
 	const queue = hostPanel.getByTestId('party-queue');
 	await expect(queue.getByText(title(SECOND))).toBeVisible();
-	await expect(queue.getByText('Added by Grace')).toBeVisible();
+	await expect(
+		queue
+			.getByTestId('party-queue-item')
+			.filter({ hasText: title(SECOND) })
+			.getByTestId('party-queue-added-by')
+	).toHaveText('Grace');
 
 	// When the first video ends, the host on its watch page follows to the next one; the guest
 	// already is on that page, where the party video now plays.
@@ -1113,6 +1118,26 @@ test('the invite menu copies the link and shows a scannable QR code', async ({
 	await expect
 		.poll(() => page.evaluate(() => (window as unknown as { shared?: ShareData }).shared?.url))
 		.toBe(url);
+	await context.close();
+});
+
+test('without a clipboard the invite link is shown to copy by hand', async ({ browser }) => {
+	const context = await browser.newContext();
+	await mockApi(context, new FakeRoom(LONG), { signedIn: true });
+	const page = await context.newPage();
+	// Like a plain-HTTP LAN address, where there is no Clipboard API.
+	await page.addInitScript(() => {
+		Object.defineProperty(Navigator.prototype, 'clipboard', { get: () => undefined });
+		document.execCommand = () => false;
+	});
+	await openParty(page);
+	const invite = page.getByTestId('party-panel').getByTestId('party-invite');
+	const url = await invite.getAttribute('data-url');
+
+	await invite.click();
+	await page.getByTestId('party-invite-copy').click();
+	await expect(page.getByTestId('party-invite-link')).toHaveValue(url!);
+	await expect(invite).not.toHaveAttribute('data-copied');
 	await context.close();
 });
 

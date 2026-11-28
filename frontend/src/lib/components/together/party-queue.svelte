@@ -6,6 +6,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import VideoThumbnail from '#lib/components/video/video-thumbnail.svelte';
 	import type { RoomQueueEntry } from '#lib/together/connection.svelte.js';
+	import { formatDuration } from '#lib/format.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 
@@ -174,19 +175,33 @@
 						</button>
 					{/if}
 					{#snippet content()}
-						<VideoThumbnail
-							src={video.thumbnailUrl}
-							durationSeconds={video.durationSeconds}
-							class="w-24 shrink-0 rounded-md"
-						/>
+						{@const addedBy = item.autoplay
+							? m.party_autoplay_added()
+							: m.party_added_by({ name: item.added_by })}
+						<span class="relative w-28 shrink-0">
+							<VideoThumbnail src={video.thumbnailUrl} class="rounded-md" />
+							<span
+								class="absolute inset-x-1 bottom-1 flex items-end gap-1 text-[0.6875rem] leading-4 font-medium text-overlay-foreground"
+								aria-hidden="true"
+							>
+								<span
+									class="min-w-0 truncate rounded-sm bg-overlay px-1"
+									title={addedBy}
+									data-testid="party-queue-added-by"
+								>
+									{item.autoplay ? m.party_autoplay() : item.added_by}
+								</span>
+								{#if video.durationSeconds !== undefined}
+									<span class="ms-auto shrink-0 rounded-sm bg-overlay px-1 tabular-nums">
+										{formatDuration(video.durationSeconds)}
+									</span>
+								{/if}
+							</span>
+						</span>
 						<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 							<span class="line-clamp-2 text-sm leading-5 font-medium">{video.title}</span>
 							<span class="truncate text-xs text-muted-foreground">{video.channel.name}</span>
-							<span class="truncate text-xs text-muted-foreground">
-								{item.autoplay
-									? m.party_autoplay_added()
-									: m.party_added_by({ name: item.added_by })}
-							</span>
+							<span class="sr-only">{addedBy}</span>
 						</span>
 					{/snippet}
 					{#if onselect}

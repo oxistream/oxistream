@@ -3,11 +3,12 @@
 	import LoaderCircleIcon from '@lucide/svelte/icons/loader-circle';
 	import SearchIcon from '@lucide/svelte/icons/search';
 	import { createSearchQuery, resolveYouTubeUrl } from '#lib/api/search.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { Skeleton } from '#lib/components/ui/skeleton/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { parseYouTubeUrl } from '#lib/youtube.js';
 	import type { VideoSummary } from '#lib/video.js';
+	import type { Snippet } from 'svelte';
+	import PartyComposer from './party-composer.svelte';
 	import PartyPick from './party-pick.svelte';
 
 	const RESULTS = 5;
@@ -16,11 +17,14 @@
 
 	let {
 		queued,
-		onadd
+		onadd,
+		toolbar
 	}: {
 		/** Video IDs already playing or queued. */
 		queued: Set<string>;
 		onadd: (videoId: string) => void;
+		/** Controls inside the card, below the field. */
+		toolbar?: Snippet;
 	} = $props();
 
 	const uid = $props.id();
@@ -108,46 +112,48 @@
 </script>
 
 <form role="search" class="flex flex-col gap-1" {onsubmit} data-testid="party-add">
-	<div class="relative">
-		{#if resolving}
-			<LoaderCircleIcon
-				class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
-				aria-hidden="true"
+	<PartyComposer {toolbar}>
+		<div class="relative">
+			{#if resolving}
+				<LoaderCircleIcon
+					class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
+					aria-hidden="true"
+				/>
+			{:else if notice === 'queued'}
+				<CheckIcon
+					class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-primary"
+					aria-hidden="true"
+				/>
+			{:else}
+				<SearchIcon
+					class="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+					aria-hidden="true"
+				/>
+			{/if}
+			<input
+				type="search"
+				bind:value={query}
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				enterkeyhint="search"
+				placeholder={m.party_add_placeholder()}
+				aria-label={m.party_add_label()}
+				aria-controls={showResults ? `${uid}-results` : undefined}
+				aria-invalid={notice === 'not_video' || undefined}
+				aria-busy={resolving}
+				class="h-12 w-full min-w-0 rounded-xl bg-transparent ps-9 pe-3 text-base outline-none placeholder:text-muted-foreground md:text-sm"
+				{onpaste}
+				onkeydown={(event) => {
+					if (event.key === 'Escape' && query) {
+						event.preventDefault();
+						query = '';
+					}
+				}}
+				data-testid="party-add-input"
 			/>
-		{:else if notice === 'queued'}
-			<CheckIcon
-				class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-primary"
-				aria-hidden="true"
-			/>
-		{:else}
-			<SearchIcon
-				class="pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-				aria-hidden="true"
-			/>
-		{/if}
-		<Input
-			type="search"
-			bind:value={query}
-			autocomplete="off"
-			autocapitalize="off"
-			spellcheck="false"
-			enterkeyhint="search"
-			placeholder={m.party_add_placeholder()}
-			aria-label={m.party_add_label()}
-			aria-controls={showResults ? `${uid}-results` : undefined}
-			aria-invalid={notice === 'not_video' || undefined}
-			aria-busy={resolving}
-			class="h-8 bg-background ps-8 dark:bg-input/30"
-			{onpaste}
-			onkeydown={(event) => {
-				if (event.key === 'Escape' && query) {
-					event.preventDefault();
-					query = '';
-				}
-			}}
-			data-testid="party-add-input"
-		/>
-	</div>
+		</div>
+	</PartyComposer>
 	<p class="sr-only" role="status">
 		{notice === 'queued'
 			? m.party_add_queued()

@@ -5,7 +5,7 @@ Watch videos in sync with others. Only signed-in users can start a party, but an
 ## Start and invite
 
 1. Start a party with "Watch together" on a watch page, or "Start a party" in the party panel (header button). The panel also lists your open parties.
-2. "Invite" offers "Copy link", a QR code and the device's share dialog. The link looks like `/party/{id}`.
+2. "Invite" offers "Copy link", a QR code and the device's share dialog. The link looks like `/party/{id}`. Over plain HTTP, where browsers may block the clipboard, "Copy link" shows the link to copy by hand.
 3. Guests enter a name to join, which is remembered in the browser. They can also sign in first.
 
 Joining opens the watch page of the current video. Everyone can then browse the app while the party keeps playing in the mini player. If someone opens another video, the watch page offers "Play now" and "Add to queue" instead of its own player.
@@ -32,7 +32,7 @@ Joining opens the watch page of the current video. Everyone can then browse the 
 
     Videos played so far. Click one to play it again for everyone, or queue it again from its menu.
 
-=== "Members"
+=== "Viewers"
 
     Host and guest labels, sync status ("In sync", "Buffering", "Out of sync"), place ("Watching", "Browsing", "On shorts"), and "Resync" for yourself.
 
