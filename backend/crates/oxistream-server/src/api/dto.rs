@@ -476,6 +476,53 @@ impl VideoDetails {
             title: details.name,
         }
     }
+
+    /// For videos whose watch page YouTube serves without metadata (e.g. ad uploads):
+    /// no related videos, chapters, likes or publish date.
+    pub fn from_player(
+        player: &rp::VideoPlayer,
+        img: &impl Fn(&str) -> String,
+        subtitle_url: &impl Fn(&str) -> String,
+    ) -> Self {
+        let p = &player.details;
+        let thumbnails = if p.thumbnail.is_empty() {
+            default_thumbnails(&p.id, img)
+        } else {
+            thumbnails(&p.thumbnail, img)
+        };
+        Self {
+            id: p.id.clone(),
+            title: p.name.clone().unwrap_or_default(),
+            description: p.description.clone().unwrap_or_default(),
+            channel: ChannelRef {
+                id: p.channel_id.clone(),
+                name: p.channel_name.clone().unwrap_or_default(),
+                avatar: Vec::new(),
+                subscriber_count: None,
+                verified: false,
+            },
+            view_count: p.view_count.filter(|_| !p.is_live),
+            viewers: p.view_count.filter(|_| p.is_live),
+            like_count: None,
+            published_at: None,
+            published_text: None,
+            duration_seconds: Some(p.duration),
+            thumbnails,
+            is_live: p.is_live,
+            keywords: p.keywords.clone(),
+            subtitles: player
+                .subtitles
+                .iter()
+                .zip(subtitle_ids(&player.subtitles))
+                .map(|(s, id)| Subtitle::from_rp(s, id, subtitle_url))
+                .collect(),
+            storyboard_url: None,
+            audio_tracks: AudioTrack::from_player(player),
+            content_disclosures: Vec::new(),
+            chapters: Vec::new(),
+            related: Vec::new(),
+        }
+    }
 }
 
 fn chapters(src: Vec<rp::Chapter>, img: &impl Fn(&str) -> String) -> Vec<Chapter> {
@@ -902,6 +949,23 @@ mod tests {
             dto.thumbnails[1].url,
             "proxy:https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg"
         );
+        assert_images_mapped(&dto);
+    }
+
+    #[test]
+    fn maps_video_details_from_player_only() {
+        let dto = VideoDetails::from_player(&player(), &img, &sub);
+        assert_eq!(dto.id, "dQw4w9WgXcQ");
+        assert_eq!(dto.title, "Never Gonna Give You Up");
+        assert_eq!(dto.description, "");
+        assert_eq!(dto.channel.id, "UCuAXFkgsw1L7xaCfnd5JJOw");
+        assert_eq!(dto.channel.name, "Rick Astley");
+        assert_eq!(dto.view_count, Some(1_000));
+        assert_eq!(dto.duration_seconds, Some(213));
+        assert_eq!(dto.keywords, ["rick", "astley"]);
+        assert_eq!(dto.subtitles.len(), 3);
+        assert_ne!(dto.audio_tracks.len(), 0);
+        assert_eq!(dto.related.len(), 0);
         assert_images_mapped(&dto);
     }
 

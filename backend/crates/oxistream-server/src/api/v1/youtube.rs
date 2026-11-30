@@ -20,7 +20,7 @@ use crate::api::dto::{
 };
 use crate::api::error::{ApiError, ErrorBody};
 use crate::api::lang::ContentLanguage;
-use crate::youtube::check_channel_id;
+use crate::youtube::{YouTubeError, check_channel_id};
 
 pub fn router() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
@@ -113,12 +113,27 @@ async fn video(
         state.youtube.video_details(&id, lang),
         state.youtube.player(&id)
     );
-    let details = details?;
     let player = player
         .inspect_err(|err| tracing::warn!(video_id = %id, error = %err, "player unavailable"))
         .ok();
+    let img = |url: &str| state.image_url(url);
+    let sub = |subtitle: &str| state.subtitle_url(&id, subtitle);
 
-    let record = video_record(&details, player.as_deref());
+    let (mut video, record) = match (details, player.as_deref()) {
+        (Ok(details), player) => {
+            let record = video_record(&details, player);
+            (VideoDetails::from_rp(details, player, &img, &sub), record)
+        }
+        (Err(err @ YouTubeError::Upstream(_)), Some(player)) => {
+            tracing::warn!(video_id = %id, error = %err, "video details unavailable, using player data");
+            (
+                VideoDetails::from_player(player, &img, &sub),
+                player_record(player),
+            )
+        }
+        (Err(err), _) => return Err(err.into()),
+    };
+
     let videos = state.videos.clone();
     tokio::spawn(async move {
         if let Err(err) = videos.upsert(&record).await {
@@ -126,12 +141,6 @@ async fn video(
         }
     });
 
-    let mut video = VideoDetails::from_rp(
-        details,
-        player.as_deref(),
-        &|url| state.image_url(url),
-        &|subtitle| state.subtitle_url(&id, subtitle),
-    );
     video.storyboard_url = player.as_deref().and_then(storyboard::track_url);
     blocked.retain(&mut video.related);
     Ok(Json(video))
@@ -148,14 +157,29 @@ pub(super) fn video_record(
         channel_name: details.channel.name.clone(),
         duration_seconds: player.and_then(|p| i32::try_from(p.details.duration).ok()),
         published_at: details.publish_date,
-        thumbnail_url: player.and_then(|p| {
-            p.details
-                .thumbnail
-                .iter()
-                .max_by_key(|t| t.width * t.height)
-                .map(|t| t.url.clone())
-        }),
+        thumbnail_url: player.and_then(|p| largest_thumbnail(&p.details.thumbnail)),
     }
+}
+
+/// Metadata from the player alone, for videos whose watch page lacks it.
+pub(super) fn player_record(player: &rp::VideoPlayer) -> VideoUpsert {
+    let p = &player.details;
+    VideoUpsert {
+        id: p.id.clone(),
+        title: p.name.clone().unwrap_or_default(),
+        channel_id: p.channel_id.clone(),
+        channel_name: p.channel_name.clone().unwrap_or_default(),
+        duration_seconds: i32::try_from(p.duration).ok(),
+        published_at: None,
+        thumbnail_url: largest_thumbnail(&p.thumbnail),
+    }
+}
+
+fn largest_thumbnail(thumbnails: &[rp::Thumbnail]) -> Option<String> {
+    thumbnails
+        .iter()
+        .max_by_key(|t| t.width * t.height)
+        .map(|t| t.url.clone())
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Deserialize, ToSchema)]

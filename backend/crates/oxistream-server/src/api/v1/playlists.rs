@@ -16,12 +16,13 @@ use utoipa::{IntoParams, ToSchema};
 use utoipa_axum::router::OpenApiRouter;
 use utoipa_axum::routes;
 
-use super::youtube::video_record;
+use super::youtube::{player_record, video_record};
 use crate::AppState;
 use crate::api::dto::{ChannelRef, Thumbnail, VideoSummary};
 use crate::api::error::{ApiError, ErrorBody, ErrorCode, FieldError};
 use crate::api::lang::ContentLanguage;
 use crate::auth::{CurrentUser, OptionalUser};
+use crate::youtube::YouTubeError;
 
 pub const MAX_PLAYLISTS: u32 = 1000;
 pub const MAX_ITEMS: u32 = 5000;
@@ -300,12 +301,13 @@ pub(super) async fn ensure_cached(
         state.youtube.video_details(video_id, lang),
         state.youtube.player(video_id)
     );
-    let details = details?;
     let player = player.ok();
-    state
-        .videos
-        .upsert(&video_record(&details, player.as_deref()))
-        .await?;
+    let record = match (details, player.as_deref()) {
+        (Ok(details), player) => video_record(&details, player),
+        (Err(YouTubeError::Upstream(_)), Some(player)) => player_record(player),
+        (Err(err), _) => return Err(err.into()),
+    };
+    state.videos.upsert(&record).await?;
     Ok(())
 }
 
