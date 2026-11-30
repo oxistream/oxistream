@@ -37,15 +37,15 @@ const unauthorized = { code: 'unauthorized', message: 'sign in required' };
 /** Mocks the instance and session endpoints; `signedIn` is mutable so actions can change it. */
 async function mockApi(page: Page, capabilities: Partial<Capabilities> = {}) {
 	const state = { signedIn: false };
-	await page.route('**/api/v0/**', (route) => json(route, 404, { code: 'not_found', message: '' }));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, 404, { code: 'not_found', message: '' }));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, 200, {
 			name: 'Oxistream',
 			version: '0.1.0',
 			auth: { ...defaults, ...capabilities }
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		state.signedIn ? json(route, 200, account) : json(route, 401, unauthorized)
 	);
 	return state;
@@ -54,7 +54,7 @@ async function mockApi(page: Page, capabilities: Partial<Capabilities> = {}) {
 test('signing in continues to the redirect target', async ({ page }) => {
 	const state = await mockApi(page);
 	let sent: unknown;
-	await page.route('**/api/v0/auth/login', async (route) => {
+	await page.route('**/api/v1/auth/login', async (route) => {
 		sent = route.request().postDataJSON();
 		state.signedIn = true;
 		await json(route, 200, account);
@@ -72,7 +72,7 @@ test('signing in continues to the redirect target', async ({ page }) => {
 
 test('a failed sign-in shows a generic error', async ({ page }) => {
 	await mockApi(page);
-	await page.route('**/api/v0/auth/login', (route) =>
+	await page.route('**/api/v1/auth/login', (route) =>
 		json(route, 401, { code: 'invalid_credentials', message: 'invalid username or password' })
 	);
 
@@ -90,7 +90,7 @@ test('a failed sign-in shows a generic error', async ({ page }) => {
 test('registration shows server field errors, then signs in', async ({ page }) => {
 	const state = await mockApi(page);
 	let attempts = 0;
-	await page.route('**/api/v0/auth/register', async (route) => {
+	await page.route('**/api/v1/auth/register', async (route) => {
 		attempts += 1;
 		if (attempts === 1) {
 			await json(route, 409, {
@@ -125,7 +125,7 @@ test('signing out returns to the guest menu', async ({ page }) => {
 	const state = await mockApi(page);
 	state.signedIn = true;
 	let loggedOut = false;
-	await page.route('**/api/v0/auth/logout', async (route) => {
+	await page.route('**/api/v1/auth/logout', async (route) => {
 		loggedOut = true;
 		state.signedIn = false;
 		await json(route, 200, { end_session_url: null });
@@ -184,7 +184,7 @@ test('single sign-on starts at the API and returns to the redirect target', asyn
 	const state = await mockApi(page, { oidc_enabled: true, oidc_name: 'Authentik' });
 	let started: URL | undefined;
 	// Stands in for the provider round trip, which ends with a redirect to the target.
-	await page.route('**/api/v0/auth/oidc/login**', async (route) => {
+	await page.route('**/api/v1/auth/oidc/login**', async (route) => {
 		started = new URL(route.request().url());
 		state.signedIn = true;
 		await route.fulfill({ status: 302, headers: { location: '/feed/history' } });
@@ -194,7 +194,7 @@ test('single sign-on starts at the API and returns to the redirect target', asyn
 	await page.getByTestId('sso-button').click();
 
 	await expect(page).toHaveURL(/\/feed\/history$/);
-	expect(started?.pathname).toBe('/api/v0/auth/oidc/login');
+	expect(started?.pathname).toBe('/api/v1/auth/oidc/login');
 	expect(started?.searchParams.get('redirect')).toBe('/feed/history');
 	await expect(page.getByTestId('user-menu')).toContainText('@mara');
 });
@@ -219,7 +219,7 @@ test('signing out of a single sign-on session continues to the provider', async 
 	await page.route('http://idp.test/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'text/html', body: '<h1>Signed out</h1>' })
 	);
-	await page.route('**/api/v0/auth/logout', async (route) => {
+	await page.route('**/api/v1/auth/logout', async (route) => {
 		state.signedIn = false;
 		await json(route, 200, { end_session_url: endSession });
 	});

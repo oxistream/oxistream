@@ -54,7 +54,7 @@ fn router() -> Router {
 async fn serves_thumbnails_track_with_proxied_sprites() {
     let (status, vtt) = get(
         router(),
-        &format!("/api/v0/videos/{VIDEO_ID}/storyboard.vtt"),
+        &format!("/api/v1/videos/{VIDEO_ID}/storyboard.vtt"),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
@@ -80,13 +80,13 @@ async fn serves_thumbnails_track_with_proxied_sprites() {
 async fn missing_storyboard_is_not_found() {
     let (status, body) = get(
         router(),
-        &format!("/api/v0/videos/{BARE_ID}/storyboard.vtt"),
+        &format!("/api/v1/videos/{BARE_ID}/storyboard.vtt"),
     )
     .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(json["reason"], "no_storyboard");
 
-    let (status, _) = get(router(), "/api/v0/videos/nope/storyboard.vtt").await;
+    let (status, _) = get(router(), "/api/v1/videos/nope/storyboard.vtt").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }

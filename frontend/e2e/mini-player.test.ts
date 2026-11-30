@@ -29,18 +29,18 @@ async function mockApi(page: Page) {
 			body: CLIP.subarray(start, end + 1)
 		});
 	});
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/auth/me', (route) =>
 		json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/videos/*/manifest.mpd', (route) =>
+	await page.route('**/api/v1/videos/*/manifest.mpd', (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/dash+xml',
 			body: MPD.replace('{id}', ID)
 		})
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) =>
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) =>
 		json(route, {
 			id: ID,
 			title: TITLE,

@@ -503,15 +503,15 @@ fn feed(pool: &PgPool) -> (Feed, oxistream_server::feed::FeedRequests) {
 async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool, feed(&db.pool).0).await;
-    let path = format!("/api/v0/playlist-follows/{PLAYLIST_A}");
+    let path = format!("/api/v1/playlist-follows/{PLAYLIST_A}");
     let seen = format!("{path}/seen");
     for (method, uri) in [
-        (Method::GET, "/api/v0/playlist-follows"),
+        (Method::GET, "/api/v1/playlist-follows"),
         (Method::GET, path.as_str()),
         (Method::PUT, path.as_str()),
         (Method::DELETE, path.as_str()),
         (Method::PUT, seen.as_str()),
-        (Method::POST, "/api/v0/playlists/import"),
+        (Method::POST, "/api/v1/playlists/import"),
     ] {
         let (status, json) = api.send(method.clone(), uri, false, None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}");
@@ -525,7 +525,7 @@ async fn api_follow_triggers_fetch_and_lists_playlists() {
     let db = isolated_test_pool().await;
     let (feed, mut requests) = feed(&db.pool);
     let api = Api::new(&db.pool, feed).await;
-    let path = format!("/api/v0/playlist-follows/{PLAYLIST_A}");
+    let path = format!("/api/v1/playlist-follows/{PLAYLIST_A}");
 
     let (status, json) = api.send(Method::GET, &path, true, None).await;
     assert_eq!(
@@ -554,7 +554,7 @@ async fn api_follow_triggers_fetch_and_lists_playlists() {
         .await
         .unwrap();
     let (status, json) = api
-        .send(Method::GET, "/api/v0/playlist-follows", true, None)
+        .send(Method::GET, "/api/v1/playlist-follows", true, None)
         .await;
     assert_eq!(status, StatusCode::OK);
     let list = json.as_array().unwrap();
@@ -591,7 +591,7 @@ async fn api_rejects_mixes_and_bad_ids() {
         let (status, json) = api
             .send(
                 method.clone(),
-                "/api/v0/playlist-follows/RDdQw4w9WgXcQ",
+                "/api/v1/playlist-follows/RDdQw4w9WgXcQ",
                 true,
                 None,
             )
@@ -599,7 +599,7 @@ async fn api_rejects_mixes_and_bad_ids() {
         assert_eq!(status, StatusCode::NOT_FOUND, "{method}");
         assert_eq!(json["reason"], "mix");
         let (status, _) = api
-            .send(method.clone(), "/api/v0/playlist-follows/WL", true, None)
+            .send(method.clone(), "/api/v1/playlist-follows/WL", true, None)
             .await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{method}");
     }
@@ -607,7 +607,7 @@ async fn api_rejects_mixes_and_bad_ids() {
     let (status, json) = api
         .send(
             Method::POST,
-            "/api/v0/playlists/import",
+            "/api/v1/playlists/import",
             true,
             Some(json!({ "playlist_id": "RDdQw4w9WgXcQ" })),
         )
@@ -619,7 +619,7 @@ async fn api_rejects_mixes_and_bad_ids() {
     let (status, _) = api
         .send(
             Method::POST,
-            "/api/v0/playlists/import",
+            "/api/v1/playlists/import",
             true,
             Some(json!({ "playlist_id": "not a playlist" })),
         )
@@ -628,7 +628,7 @@ async fn api_rejects_mixes_and_bad_ids() {
     let (status, _) = api
         .send(
             Method::POST,
-            "/api/v0/playlists/import",
+            "/api/v1/playlists/import",
             true,
             Some(json!({})),
         )

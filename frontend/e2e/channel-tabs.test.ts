@@ -50,8 +50,8 @@ async function mockChannel(page: Page, { playlists = true } = {}) {
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/resolve?*', (route) => json(route, { kind: 'channel', id: ID }));
-	await page.route(`**/api/v0/channels/${ID}`, (route) =>
+	await page.route('**/api/v1/resolve?*', (route) => json(route, { kind: 'channel', id: ID }));
+	await page.route(`**/api/v1/channels/${ID}`, (route) =>
 		json(route, {
 			id: ID,
 			name: 'Hammer & Tongs',
@@ -68,7 +68,7 @@ async function mockChannel(page: Page, { playlists = true } = {}) {
 			videos: { items: [1, 2, 3].map((n) => video(n)), continuation: null }
 		})
 	);
-	await page.route(`**/api/v0/channels/${ID}/*`, (route) => {
+	await page.route(`**/api/v1/channels/${ID}/*`, (route) => {
 		const url = new URL(route.request().url());
 		const tab = url.pathname.split('/').pop();
 		requests.push(`${tab}${url.search}`);

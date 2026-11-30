@@ -90,7 +90,7 @@ export function createYouTubePlaylistQuery(id: () => string | null | undefined) 
 				if (!pageParam) {
 					return toYouTubePlaylistPage(
 						unwrap(
-							await api.GET('/api/v0/youtube/playlists/{id}', {
+							await api.GET('/api/v1/youtube/playlists/{id}', {
 								params: { path: { id: listId }, header },
 								signal
 							})
@@ -98,7 +98,7 @@ export function createYouTubePlaylistQuery(id: () => string | null | undefined) 
 					);
 				}
 				const page = unwrap(
-					await api.GET('/api/v0/youtube/playlists/{id}/videos', {
+					await api.GET('/api/v1/youtube/playlists/{id}/videos', {
 						params: { path: { id: listId }, query: { continuation: pageParam }, header },
 						signal
 					})

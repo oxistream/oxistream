@@ -55,8 +55,8 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 	calls = [];
 	let following = options.following ?? false;
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -69,12 +69,12 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		options.signedIn
 			? json(route, account)
 			: json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route(/\/api\/v0\/playlist-follows\/[^/]+(\/seen)?$/, (route) => {
+	await page.route(/\/api\/v1\/playlist-follows\/[^/]+(\/seen)?$/, (route) => {
 		const method = route.request().method();
 		const seen = route.request().url().endsWith('/seen');
 		if (method !== 'GET') calls.push(`${method} ${seen ? 'seen' : 'follow'}`);
@@ -95,8 +95,8 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 			201
 		);
 	});
-	await page.route('**/api/v0/playlists', (route) => json(route, []));
-	await page.route('**/api/v0/playlist-follows', (route) =>
+	await page.route('**/api/v1/playlists', (route) => json(route, []));
+	await page.route('**/api/v1/playlist-follows', (route) =>
 		json(
 			route,
 			following
@@ -115,7 +115,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 				: []
 		)
 	);
-	await page.route('**/api/v0/playlists/import', (route) => {
+	await page.route('**/api/v1/playlists/import', (route) => {
 		const body = route.request().postDataJSON() as { playlist_id: string };
 		calls.push(`import ${body.playlist_id}`);
 		return json(
@@ -133,10 +133,10 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 			201
 		);
 	});
-	await page.route('**/api/v0/videos/*/manifest.mpd', (route) =>
+	await page.route('**/api/v1/videos/*/manifest.mpd', (route) =>
 		route.fulfill({ status: 200, contentType: 'application/dash+xml', body: MPD })
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) => {
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		return json(route, {
 			...summary(Number(id.slice(2, 10))),
@@ -148,7 +148,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; following?: bo
 			related: []
 		});
 	});
-	await page.route(/\/api\/v0\/youtube\/playlists\/[^/]+(\/videos)?(\?.*)?$/, (route) => {
+	await page.route(/\/api\/v1\/youtube\/playlists\/[^/]+(\/videos)?(\?.*)?$/, (route) => {
 		const url = new URL(route.request().url());
 		const [, , , , , id, videos] = url.pathname.split('/');
 		const token = url.searchParams.get('continuation');

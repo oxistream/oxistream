@@ -26,7 +26,7 @@ async fn get_json(uri: &str) -> (StatusCode, Value) {
 #[tokio::test]
 #[ignore = "network"]
 async fn video_details() {
-    let (status, json) = get_json(&format!("/api/v0/videos/{VIDEO_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/videos/{VIDEO_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["id"], VIDEO_ID);
     assert!(json["title"].as_str().is_some_and(|t| !t.is_empty()));
@@ -40,7 +40,7 @@ async fn video_details() {
 #[tokio::test]
 #[ignore = "network"]
 async fn video_details_follow_accept_language() {
-    let request = Request::get(format!("/api/v0/videos/{VIDEO_ID}"))
+    let request = Request::get(format!("/api/v1/videos/{VIDEO_ID}"))
         .header(header::ACCEPT_LANGUAGE, "de-DE,de;q=0.9,en;q=0.8")
         .body(Body::empty())
         .unwrap();
@@ -59,20 +59,20 @@ async fn video_details_follow_accept_language() {
 #[tokio::test]
 #[ignore = "network"]
 async fn unknown_video_is_not_found() {
-    let (status, json) = get_json("/api/v0/videos/aaaaaaaaaaa").await;
+    let (status, json) = get_json("/api/v1/videos/aaaaaaaaaaa").await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{json}");
 }
 
 #[tokio::test]
 #[ignore = "network"]
 async fn search_paginates() {
-    let (status, json) = get_json("/api/v0/search?q=rust+programming").await;
+    let (status, json) = get_json("/api/v1/search?q=rust+programming").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let items = json["items"].as_array().unwrap();
     assert!(items.iter().any(|item| item["type"] == "video"));
     let token = json["continuation"].as_str().expect("continuation token");
 
-    let (status, page) = get_json(&format!("/api/v0/search?continuation={token}")).await;
+    let (status, page) = get_json(&format!("/api/v1/search?continuation={token}")).await;
     assert_eq!(status, StatusCode::OK, "{page}");
     let items = page["items"].as_array().unwrap();
     assert_ne!(items.len(), 0);
@@ -93,7 +93,7 @@ async fn search_types_paginate() {
         ("channels", "channel"),
         ("playlists", "playlist"),
     ] {
-        let (status, json) = get_json(&format!("/api/v0/search?q=cats&type={kind}")).await;
+        let (status, json) = get_json(&format!("/api/v1/search?q=cats&type={kind}")).await;
         assert_eq!(status, StatusCode::OK, "{kind}: {json}");
         let items = json["items"].as_array().unwrap();
         assert_ne!(items.len(), 0, "{kind}");
@@ -104,7 +104,7 @@ async fn search_types_paginate() {
 
         let token = json["continuation"].as_str().expect("continuation token");
         let (status, page) =
-            get_json(&format!("/api/v0/search?continuation={token}&type={kind}")).await;
+            get_json(&format!("/api/v1/search?continuation={token}&type={kind}")).await;
         assert_eq!(status, StatusCode::OK, "{kind}: {page}");
         let items = page["items"].as_array().unwrap();
         assert_ne!(items.len(), 0, "{kind}");
@@ -130,7 +130,7 @@ const MKBHD_ID: &str = "UCBJycsmduvYEL83R_U4JriQ";
 #[ignore = "network"]
 async fn channel_reports_subscribers_and_video_metadata() {
     for lang in ["en", "de"] {
-        let request = Request::get(format!("/api/v0/channels/{MKBHD_ID}"))
+        let request = Request::get(format!("/api/v1/channels/{MKBHD_ID}"))
             .header(header::ACCEPT_LANGUAGE, lang)
             .body(Body::empty())
             .unwrap();
@@ -153,7 +153,7 @@ async fn channel_reports_subscribers_and_video_metadata() {
 #[tokio::test]
 #[ignore = "network"]
 async fn related_videos_carry_metadata() {
-    let (status, json) = get_json(&format!("/api/v0/videos/{VIDEO_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/videos/{VIDEO_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let related = &json["related"];
     assert_video_metadata(related);
@@ -173,7 +173,7 @@ async fn related_videos_carry_metadata() {
 #[tokio::test]
 #[ignore = "network"]
 async fn live_items_report_viewers_not_views() {
-    let (status, json) = get_json("/api/v0/search?q=lofi+hip+hop+radio+live").await;
+    let (status, json) = get_json("/api/v1/search?q=lofi+hip+hop+radio+live").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let live: Vec<&Value> = json["items"]
         .as_array()
@@ -195,7 +195,7 @@ async fn live_items_report_viewers_not_views() {
 #[tokio::test]
 #[ignore = "network"]
 async fn search_suggestions() {
-    let (status, json) = get_json("/api/v0/search/suggestions?q=rust").await;
+    let (status, json) = get_json("/api/v1/search/suggestions?q=rust").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_ne!(json.as_array().unwrap().len(), 0);
 }
@@ -203,7 +203,7 @@ async fn search_suggestions() {
 #[tokio::test]
 #[ignore = "network"]
 async fn channel_paginates() {
-    let (status, json) = get_json(&format!("/api/v0/channels/{CHANNEL_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/channels/{CHANNEL_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["id"], CHANNEL_ID);
     assert_ne!(json["videos"]["items"].as_array().unwrap().len(), 0);
@@ -212,7 +212,7 @@ async fn channel_paginates() {
         .expect("continuation");
 
     let (status, page) = get_json(&format!(
-        "/api/v0/channels/{CHANNEL_ID}/videos?continuation={token}"
+        "/api/v1/channels/{CHANNEL_ID}/videos?continuation={token}"
     ))
     .await;
     assert_eq!(status, StatusCode::OK, "{page}");
@@ -224,7 +224,7 @@ const LONG_PLAYLIST_ID: &str = "PL4lEESSgxM_5O81EvKCmBIm_JT5Q7JeaI";
 #[tokio::test]
 #[ignore = "network"]
 async fn playlist_paginates() {
-    let (status, json) = get_json(&format!("/api/v0/youtube/playlists/{LONG_PLAYLIST_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/youtube/playlists/{LONG_PLAYLIST_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["id"], LONG_PLAYLIST_ID);
     assert!(json["title"].as_str().is_some_and(|t| !t.is_empty()));
@@ -244,7 +244,7 @@ async fn playlist_paginates() {
         .expect("continuation");
 
     let (status, page) = get_json(&format!(
-        "/api/v0/youtube/playlists/{LONG_PLAYLIST_ID}/videos?continuation={token}"
+        "/api/v1/youtube/playlists/{LONG_PLAYLIST_ID}/videos?continuation={token}"
     ))
     .await;
     assert_eq!(status, StatusCode::OK, "{page}");
@@ -282,11 +282,11 @@ async fn assert_paginates(path: &str) -> Value {
 #[tokio::test]
 #[ignore = "network"]
 async fn channel_tabs_paginate() {
-    let (_, channel) = get_json(&format!("/api/v0/channels/{CHANNEL_ID}")).await;
+    let (_, channel) = get_json(&format!("/api/v1/channels/{CHANNEL_ID}")).await;
     assert_eq!(channel["has_shorts"], true, "{channel}");
     assert_eq!(channel["has_live"], true, "{channel}");
 
-    let shorts = assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/shorts")).await;
+    let shorts = assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/shorts")).await;
     assert!(
         shorts["items"]
             .as_array()
@@ -295,9 +295,9 @@ async fn channel_tabs_paginate() {
             .all(|v| v["is_short"] == true),
         "{shorts:#}"
     );
-    assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/live")).await;
+    assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/live")).await;
     assert_paginates(&format!(
-        "/api/v0/channels/{CHANNEL_ID}/shorts?sort=popular"
+        "/api/v1/channels/{CHANNEL_ID}/shorts?sort=popular"
     ))
     .await;
 }
@@ -306,13 +306,13 @@ async fn channel_tabs_paginate() {
 #[ignore = "network"]
 async fn channel_videos_follow_sort() {
     let first = |json: &Value| json["items"][0]["id"].as_str().unwrap().to_owned();
-    let latest = assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/videos")).await;
+    let latest = assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/videos")).await;
     let popular = assert_paginates(&format!(
-        "/api/v0/channels/{CHANNEL_ID}/videos?sort=popular"
+        "/api/v1/channels/{CHANNEL_ID}/videos?sort=popular"
     ))
     .await;
     let oldest =
-        assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/videos?sort=oldest")).await;
+        assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/videos?sort=oldest")).await;
     assert_ne!(first(&latest), first(&oldest));
     assert_ne!(first(&latest), first(&popular));
 }
@@ -320,7 +320,7 @@ async fn channel_videos_follow_sort() {
 #[tokio::test]
 #[ignore = "network"]
 async fn channel_playlists_paginate() {
-    let json = assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/playlists")).await;
+    let json = assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/playlists")).await;
     let playlist = &json["items"][0];
     assert!(playlist["id"].as_str().is_some_and(|id| !id.is_empty()));
     assert!(playlist["title"].as_str().is_some_and(|t| !t.is_empty()));
@@ -331,14 +331,14 @@ async fn channel_playlists_paginate() {
 #[tokio::test]
 #[ignore = "network"]
 async fn channel_search_paginates() {
-    assert_paginates(&format!("/api/v0/channels/{CHANNEL_ID}/search?q=gpu")).await;
+    assert_paginates(&format!("/api/v1/channels/{CHANNEL_ID}/search?q=gpu")).await;
 }
 
 #[tokio::test]
 #[ignore = "network"]
 async fn unknown_playlist_is_not_found() {
     let (status, json) =
-        get_json("/api/v0/youtube/playlists/PLzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz").await;
+        get_json("/api/v1/youtube/playlists/PLzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz").await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{json}");
 }
 
@@ -361,7 +361,7 @@ async fn resolves_urls() {
         ),
     ];
     for (url, kind, id) in cases {
-        let (status, json) = get_json(&format!("/api/v0/resolve?url={url}")).await;
+        let (status, json) = get_json(&format!("/api/v1/resolve?url={url}")).await;
         assert_eq!(status, StatusCode::OK, "{url}: {json}");
         assert_eq!(
             (json["kind"].as_str(), json["id"].as_str()),
@@ -369,7 +369,7 @@ async fn resolves_urls() {
         );
     }
 
-    let (status, _) = get_json("/api/v0/resolve?url=https%3A%2F%2Fexample.com%2Fx").await;
+    let (status, _) = get_json("/api/v1/resolve?url=https%3A%2F%2Fexample.com%2Fx").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
 
@@ -401,7 +401,7 @@ async fn fetch(router: axum::Router, uri: &str, range: Option<&str>) -> axum::re
 #[tokio::test]
 #[ignore = "network"]
 async fn proxies_thumbnail() {
-    let (status, json) = get_json(&format!("/api/v0/videos/{VIDEO_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/videos/{VIDEO_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let url = json["thumbnails"][0]["url"].as_str().unwrap();
     assert!(url.starts_with("/proxy/image/"), "{url}");
@@ -444,7 +444,7 @@ async fn manifest_points_to_proxy() {
     let router = oxistream_server::app(state_without_db());
     let response = fetch(
         router.clone(),
-        &format!("/api/v0/videos/{VIDEO_ID}/manifest.mpd"),
+        &format!("/api/v1/videos/{VIDEO_ID}/manifest.mpd"),
         None,
     )
     .await;
@@ -484,7 +484,7 @@ async fn manifest_points_to_proxy() {
 #[tokio::test]
 #[ignore = "network"]
 async fn video_details_list_proxied_subtitles() {
-    let (status, json) = get_json(&format!("/api/v0/videos/{VIDEO_ID}")).await;
+    let (status, json) = get_json(&format!("/api/v1/videos/{VIDEO_ID}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let subtitles = json["subtitles"].as_array().unwrap();
     assert_ne!(subtitles.len(), 0);
@@ -510,7 +510,7 @@ async fn trending_lists_proxied_videos_per_category() {
     for category in [
         "podcasts", "gaming", "news", "music", "sports", "learning", "fashion", "live",
     ] {
-        let (status, json) = get_json(&format!("/api/v0/trending?category={category}")).await;
+        let (status, json) = get_json(&format!("/api/v1/trending?category={category}")).await;
         assert_eq!(status, StatusCode::OK, "{json}");
         assert_eq!(json["region"], "US");
         assert_eq!(json["category"], category);
@@ -519,7 +519,7 @@ async fn trending_lists_proxied_videos_per_category() {
         let thumb = items[0]["thumbnails"][0]["url"].as_str().unwrap();
         assert!(thumb.starts_with("/proxy/image/"), "{thumb}");
     }
-    let (status, json) = get_json("/api/v0/trending").await;
+    let (status, json) = get_json("/api/v1/trending").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["category"], "podcasts");
 }
@@ -547,7 +547,7 @@ async fn trending_follows_configured_region() {
 #[tokio::test]
 #[ignore = "network"]
 async fn shorts_discovery_paginates() {
-    let (status, json) = get_json("/api/v0/shorts/discover").await;
+    let (status, json) = get_json("/api/v1/shorts/discover").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let items = json["items"].as_array().unwrap();
     assert!(items.len() >= 3, "{json}");
@@ -566,7 +566,7 @@ async fn shorts_discovery_paginates() {
     }
     let token = json["continuation"].as_str().expect("continuation token");
 
-    let (status, page) = get_json(&format!("/api/v0/shorts/discover?continuation={token}")).await;
+    let (status, page) = get_json(&format!("/api/v1/shorts/discover?continuation={token}")).await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert_ne!(page["items"].as_array().unwrap().len(), 0, "{page}");
     assert!(page["continuation"].is_string());
@@ -575,7 +575,7 @@ async fn shorts_discovery_paginates() {
 #[tokio::test]
 #[ignore = "network"]
 async fn short_details_link_the_full_video() {
-    let (status, json) = get_json("/api/v0/shorts/sHpEqeSByPI").await;
+    let (status, json) = get_json("/api/v1/shorts/sHpEqeSByPI").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["linked_video"]["id"], "q6fgVVmdpgY");
     assert!(
@@ -584,7 +584,7 @@ async fn short_details_link_the_full_video() {
             .is_some_and(|t| !t.is_empty())
     );
 
-    let (status, json) = get_json("/api/v0/shorts/kQO5P-qsyiA").await;
+    let (status, json) = get_json("/api/v1/shorts/kQO5P-qsyiA").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert!(json["linked_video"].is_null(), "{json}");
 }
@@ -600,11 +600,11 @@ fn has_disclosure(json: &Value, kind: &str) -> bool {
 #[tokio::test]
 #[ignore = "network"]
 async fn shows_content_disclosures() {
-    let (status, json) = get_json("/api/v0/videos/-YrdcUHpNV4").await;
+    let (status, json) = get_json("/api/v1/videos/-YrdcUHpNV4").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert!(has_disclosure(&json, "altered_or_synthetic"), "{json}");
 
-    let (status, json) = get_json("/api/v0/shorts/tTjXWrpXdW4").await;
+    let (status, json) = get_json("/api/v1/shorts/tTjXWrpXdW4").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert!(has_disclosure(&json, "altered_or_synthetic"), "{json}");
 }
@@ -618,7 +618,7 @@ async fn marks_auto_dubbed_audio_tracks() {
         eprintln!("skipped, player of {id} is rate limited: {detail}");
         return;
     }
-    let (status, json) = get_json(&format!("/api/v0/videos/{id}")).await;
+    let (status, json) = get_json(&format!("/api/v1/videos/{id}")).await;
     assert_eq!(status, StatusCode::OK, "{json}");
     let tracks = json["audio_tracks"].as_array().unwrap();
     assert!(
@@ -631,7 +631,7 @@ async fn marks_auto_dubbed_audio_tracks() {
 
     let (status, mpd) = get(
         app_without_db(),
-        &format!("/api/v0/videos/{id}/manifest.mpd"),
+        &format!("/api/v1/videos/{id}/manifest.mpd"),
     )
     .await;
     assert_eq!(status, StatusCode::OK);

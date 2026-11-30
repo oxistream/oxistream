@@ -39,8 +39,8 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 	let clock = Date.parse('2026-11-26T10:00:00Z');
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -53,17 +53,17 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/subscriptions/*', (route) => json(route, { subscribed: false }));
-	await page.route('**/api/v0/playlist-follows', (route) => json(route, []));
-	await page.route(/\/api\/v0\/playlists(\?.*)?$/, (route) => json(route, []));
-	await page.route(/\/api\/v0\/progress\/[^/]+$/, (route) => json(route, { progress: null }));
-	await page.route('**/api/v0/videos/*/manifest.mpd', (route) =>
+	await page.route('**/api/v1/subscriptions/*', (route) => json(route, { subscribed: false }));
+	await page.route('**/api/v1/playlist-follows', (route) => json(route, []));
+	await page.route(/\/api\/v1\/playlists(\?.*)?$/, (route) => json(route, []));
+	await page.route(/\/api\/v1\/progress\/[^/]+$/, (route) => json(route, { progress: null }));
+	await page.route('**/api/v1/videos/*/manifest.mpd', (route) =>
 		route.fulfill({ status: 200, contentType: 'application/dash+xml', body: MPD })
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) => {
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		return json(route, {
 			...summary(id),
@@ -74,14 +74,14 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			related: []
 		});
 	});
-	await page.route(/\/api\/v0\/likes(\?.*)?$/, (route) =>
+	await page.route(/\/api\/v1\/likes(\?.*)?$/, (route) =>
 		json(route, {
 			items: state.liked.map((l) => ({ video: summary(l.id), liked_at: l.at })),
 			total: state.liked.length,
 			continuation: null
 		})
 	);
-	await page.route(/\/api\/v0\/likes\/[^/]+$/, (route) => {
+	await page.route(/\/api\/v1\/likes\/[^/]+$/, (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		const existing = state.liked.find((l) => l.id === id);

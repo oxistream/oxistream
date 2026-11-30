@@ -426,10 +426,10 @@ async function mockApi(
 			body: clip.subarray(start, end + 1)
 		});
 	});
-	await context.route('**/api/v0/**', (route) =>
+	await context.route('**/api/v1/**', (route) =>
 		json(route, { code: 'not_found', message: '' }, 404)
 	);
-	await context.route('**/api/v0/instance', (route) =>
+	await context.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -442,14 +442,14 @@ async function mockApi(
 			}
 		})
 	);
-	await context.route('**/api/v0/auth/me', (route) =>
+	await context.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await context.route('**/api/v0/subscriptions*', (route) => json(route, []));
-	await context.route(`**/api/v0/rooms/${ROOM}`, (route) =>
+	await context.route('**/api/v1/subscriptions*', (route) => json(route, []));
+	await context.route(`**/api/v1/rooms/${ROOM}`, (route) =>
 		json(route, { id: ROOM, owner: 'mara', is_owner: signedIn, created_at: '2026-11-26T10:00:00Z' })
 	);
-	await context.route('**/api/v0/videos/*/manifest.mpd', (route) => {
+	await context.route('**/api/v1/videos/*/manifest.mpd', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').at(-2)!;
 		return route.fulfill({
 			status: 200,
@@ -457,7 +457,7 @@ async function mockApi(
 			body: (isLong(id) ? LONG_MPD : MPD).replace('{id}', id)
 		});
 	});
-	await context.route(/\/api\/v0\/videos\/[^/]+$/, (route) => {
+	await context.route(/\/api\/v1\/videos\/[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop()!;
 		return json(route, {
 			...summary(id),
@@ -470,7 +470,7 @@ async function mockApi(
 				.map(summary)
 		});
 	});
-	await context.routeWebSocket(/\/api\/v0\/rooms\/[^/]+\/ws$/, (socket) => {
+	await context.routeWebSocket(/\/api\/v1\/rooms\/[^/]+\/ws$/, (socket) => {
 		socket.onMessage((message) => room.handle(socket, signedIn, String(message)));
 		socket.onClose(() => {
 			room.sockets.delete(socket);
@@ -481,7 +481,7 @@ async function mockApi(
 	// Like the server with `OXISTREAM_REQUIRE_LOGIN`: guests in the room get a cookie that lets
 	// them in; everything but the invite page's endpoints needs it. Routes added last run first.
 	const pass: GuestPass = { admitted: false, confirmed: 0, released: 0 };
-	await context.route(`**/api/v0/rooms/${ROOM}/guest`, (route) => {
+	await context.route(`**/api/v1/rooms/${ROOM}/guest`, (route) => {
 		if (route.request().method() === 'DELETE') {
 			pass.admitted = false;
 			pass.released++;
@@ -497,13 +497,13 @@ async function mockApi(
 	const gate = (route: Route) => {
 		const path = new URL(route.request().url()).pathname;
 		const exempt =
-			path === '/api/v0/instance' ||
-			path.startsWith('/api/v0/auth/') ||
-			path.startsWith(`/api/v0/rooms/${ROOM}`);
+			path === '/api/v1/instance' ||
+			path.startsWith('/api/v1/auth/') ||
+			path.startsWith(`/api/v1/rooms/${ROOM}`);
 		if (!requireLogin || signedIn || pass.admitted || exempt) return route.fallback();
 		return json(route, { code: 'unauthorized', message: '' }, 401);
 	};
-	await context.route('**/api/v0/**', gate);
+	await context.route('**/api/v1/**', gate);
 	await context.route('**/proxy/**', gate);
 	return pass;
 }
@@ -921,7 +921,7 @@ test('outside a party, another video plays right away', async ({ browser }) => {
 	const page = await context.newPage();
 	await page.goto(`/watch?v=${FIRST}`);
 	await expect(page.getByTestId('player-slot')).toBeVisible();
-	const manifest = page.waitForRequest(`**/api/v0/videos/${SECOND}/manifest.mpd`);
+	const manifest = page.waitForRequest(`**/api/v1/videos/${SECOND}/manifest.mpd`);
 	await browseTo(page, SECOND);
 	await manifest;
 	await expect(page.getByTestId('player-slot')).toBeVisible();
@@ -1156,17 +1156,17 @@ test('the queue is filled from the panel, reordered and shuffled', async ({ brow
 		created_at: '2026-11-26T10:00:00Z',
 		updated_at: '2026-11-26T10:00:00Z'
 	};
-	await hostContext.route('**/api/v0/search?*', (route) =>
+	await hostContext.route('**/api/v1/search?*', (route) =>
 		json(route, {
 			items: [LIVE, SECOND, LONG].map((id) => ({ ...summary(id), type: 'video' })),
 			continuation: null
 		})
 	);
-	await hostContext.route('**/api/v0/resolve?*', (route) =>
+	await hostContext.route('**/api/v1/resolve?*', (route) =>
 		json(route, { kind: 'video', id: LONG_TOO })
 	);
-	await hostContext.route('**/api/v0/playlists', (route) => json(route, [playlist]));
-	await hostContext.route(`**/api/v0/playlists/${PLAYLIST}`, (route) =>
+	await hostContext.route('**/api/v1/playlists', (route) => json(route, [playlist]));
+	await hostContext.route(`**/api/v1/playlists/${PLAYLIST}`, (route) =>
 		json(route, {
 			...playlist,
 			owner: 'mara',

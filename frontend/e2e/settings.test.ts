@@ -48,8 +48,8 @@ async function mockApi(
 	};
 	let paused = false;
 	let retention = 'forever';
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -64,16 +64,16 @@ async function mockApi(
 			history_max_retention: '90d'
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn && !calls.signedOut
 			? json(route, { ...account, has_password: hasPassword })
 			: json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/auth/logout', (route) => {
+	await page.route('**/api/v1/auth/logout', (route) => {
 		calls.signedOut = true;
 		return json(route, { end_session_url: null });
 	});
-	await page.route('**/api/v0/settings', (route) => {
+	await page.route('**/api/v1/settings', (route) => {
 		if (route.request().method() === 'PATCH') {
 			const patch = route.request().postDataJSON() as Record<string, unknown>;
 			calls.patches.push(patch);
@@ -81,7 +81,7 @@ async function mockApi(
 		}
 		return json(route, settings);
 	});
-	await page.route('**/api/v0/history/settings', (route) => {
+	await page.route('**/api/v1/history/settings', (route) => {
 		if (route.request().method() === 'PUT') {
 			const body = route.request().postDataJSON() as { paused?: boolean; retention?: string };
 			if (body.paused !== undefined) paused = body.paused;
@@ -92,12 +92,12 @@ async function mockApi(
 		}
 		return json(route, { paused, retention });
 	});
-	await page.route('**/api/v0/settings/feed-token', (route) => {
+	await page.route('**/api/v1/settings/feed-token', (route) => {
 		const method = route.request().method();
 		calls.feedTokens.push(method);
 		if (method === 'POST') {
 			feedCreatedAt = '2026-11-27T10:00:00Z';
-			const url = `http://localhost/api/v0/feed/atom/token-${calls.feedTokens.length}`;
+			const url = `http://localhost/api/v1/feed/atom/token-${calls.feedTokens.length}`;
 			return json(route, { url, created_at: feedCreatedAt }, 201);
 		}
 		if (method === 'DELETE') {
@@ -106,7 +106,7 @@ async function mockApi(
 		}
 		return json(route, { created_at: feedCreatedAt });
 	});
-	await page.route('**/api/v0/account/password', (route) => {
+	await page.route('**/api/v1/account/password', (route) => {
 		const body = route.request().postDataJSON() as { current_password: string };
 		calls.password.push(body);
 		return body.current_password === 'old password!!'
@@ -121,11 +121,11 @@ async function mockApi(
 					422
 				);
 	});
-	await page.route('**/api/v0/account', (route) => {
+	await page.route('**/api/v1/account', (route) => {
 		calls.deletions.push(route.request().postDataJSON());
 		return route.fulfill({ status: 204 });
 	});
-	await page.route('**/api/v0/trending?*', (route) =>
+	await page.route('**/api/v1/trending?*', (route) =>
 		json(route, { category: 'news', region: 'US', items: [] })
 	);
 	return calls;
@@ -482,13 +482,13 @@ test('the feed link is created once, regenerated and deleted', async ({ page }) 
 
 	await page.getByRole('button', { name: 'Create link' }).click();
 	const link = page.getByLabel('RSS feed');
-	await expect(link).toHaveValue('http://localhost/api/v0/feed/atom/token-2');
+	await expect(link).toHaveValue('http://localhost/api/v1/feed/atom/token-2');
 
 	await page.getByRole('button', { name: 'Regenerate' }).click();
 	const dialog = page.getByRole('alertdialog');
 	await expect(dialog).toContainText('The current link stops working.');
 	await dialog.getByRole('button', { name: 'Regenerate' }).click();
-	await expect(link).toHaveValue('http://localhost/api/v0/feed/atom/token-3');
+	await expect(link).toHaveValue('http://localhost/api/v1/feed/atom/token-3');
 
 	await page.getByRole('button', { name: 'Delete', exact: true }).click();
 	await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();

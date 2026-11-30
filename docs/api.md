@@ -11,7 +11,7 @@ The same document is committed as [`backend/openapi.json`](https://github.com/ox
 
 ## Versioning
 
-The API lives under `/api/v0` until the first stable release, and will move to `/api/v1` then. Until then, `v0` may change in any release. The frontend shipped in the same binary always matches.
+The API lives under `/api/v1`. Breaking changes move it to a new version. The frontend shipped in the same binary always matches.
 
 ## Requests
 
@@ -29,24 +29,24 @@ The API lives under `/api/v0` until the first stable release, and will move to `
 
   `code` is machine-readable. `reason` adds detail where useful, e.g. why a video is unavailable.
 
-- `GET /api/v0/instance` needs no session, even with require-login. It reports the instance's capabilities: enabled sign-in methods, registration, require-login, the OIDC button label, SponsorBlock and the maximum history retention.
+- `GET /api/v1/instance` needs no session, even with require-login. It reports the instance's capabilities: enabled sign-in methods, registration, require-login, the OIDC button label, SponsorBlock and the maximum history retention.
 
 ## Authentication
 
-- Sessions use the `oxistream_session` cookie (security scheme `session` in the OpenAPI document). Get one with `POST /api/v0/auth/login` or `register`, or through the OIDC flow at `GET /api/v0/auth/oidc/login`. End it with `POST /api/v0/auth/logout`.
-- `GET /api/v0/auth/me` returns the current user.
+- Sessions use the `oxistream_session` cookie (security scheme `session` in the OpenAPI document). Get one with `POST /api/v1/auth/login` or `register`, or through the OIDC flow at `GET /api/v1/auth/oidc/login`. End it with `POST /api/v1/auth/logout`.
+- `GET /api/v1/auth/me` returns the current user.
 - Non-GET requests need an `Origin` or `Referer` header of the instance, otherwise 403. See [Reverse proxy](advanced/reverse-proxy.md#origin-check). Non-browser clients have to send it themselves:
 
   ```sh
   curl -c jar -H 'Origin: https://oxistream.example.com' -H 'Content-Type: application/json' \
     -d '{"username":"alice","password":"correct horse battery"}' \
-    https://oxistream.example.com/api/v0/auth/login
+    https://oxistream.example.com/api/v1/auth/login
   ```
 
 - Endpoints that need a user return 401 without a session. Admin endpoints return 403 for non-admins.
 - `/api` and `/proxy` are [rate-limited](advanced/scaling.md#rate-limiting) per client IP. Over the limit, they return 429 with `Retry-After`.
 
-The Atom feed (`GET /api/v0/feed/atom/{token}`) uses its token instead of a session. Create the token with `POST /api/v0/settings/feed-token`. The full URL is returned only once.
+The Atom feed (`GET /api/v1/feed/atom/{token}`) uses its token instead of a session. Create the token with `POST /api/v1/settings/feed-token`. The full URL is returned only once.
 
 ## Proxy URLs
 
@@ -54,11 +54,11 @@ Responses never contain YouTube media URLs. They contain signed `/proxy/...` URL
 
 ## Watch party WebSocket
 
-`GET /api/v0/rooms/{id}/ws` upgrades to a WebSocket. Create a room first with `POST /api/v0/rooms` (signed in).
+`GET /api/v1/rooms/{id}/ws` upgrades to a WebSocket. Create a room first with `POST /api/v1/rooms` (signed in).
 
 The handshake must carry an `Origin` of the instance. Guests may always connect, also when the instance requires login.
 
-With require-login, a guest that joined calls `POST /api/v0/rooms/{id}/guest` with its `guest_key` to get the `oxistream_party` cookie, and again every 30 s. The cookie lets it use the API and the proxy while it is in the room. `DELETE /api/v0/rooms/{id}/guest` clears it. See [party guests](advanced/authentication.md#party-guests).
+With require-login, a guest that joined calls `POST /api/v1/rooms/{id}/guest` with its `guest_key` to get the `oxistream_party` cookie, and again every 30 s. The cookie lets it use the API and the proxy while it is in the room. `DELETE /api/v1/rooms/{id}/guest` clears it. See [party guests](advanced/authentication.md#party-guests).
 
 Messages are JSON text frames tagged by `type`. Positions are in seconds, and times in milliseconds since the Unix epoch. Both message unions are in the OpenAPI document as `RoomClientMessage` and `RoomServerMessage`.
 

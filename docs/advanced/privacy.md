@@ -74,7 +74,7 @@ In memory, per replica (not persisted): player responses, trending pages, search
 
 ### Logs
 
-Request logs contain method, path with query, and status. Client IPs are not logged. Atom feed tokens in paths are replaced with `<redacted>`. Search queries appear in the logged query string of `/api/v0/search` requests. Configure log retention accordingly.
+Request logs contain method, path with query, and status. Client IPs are not logged. Atom feed tokens in paths are replaced with `<redacted>`. Search queries appear in the logged query string of `/api/v1/search` requests. Configure log retention accordingly.
 
 ### In the browser
 

@@ -16,14 +16,14 @@ export const sessionKeys = {
 type QueryState<T> = { readonly data: T | undefined; readonly isPending: boolean };
 
 async function fetchMe(): Promise<Account | null> {
-	const { data, response } = await api.GET('/api/v0/auth/me');
+	const { data, response } = await api.GET('/api/v1/auth/me');
 	if (response.status === 401) return null;
 	if (!data) throw new Error(`GET /auth/me failed with ${response.status}`);
 	return data;
 }
 
 async function fetchInstance(): Promise<InstanceInfo> {
-	const { data, response } = await api.GET('/api/v0/instance');
+	const { data, response } = await api.GET('/api/v1/instance');
 	if (!data) throw new Error(`GET /instance failed with ${response.status}`);
 	return data;
 }
@@ -97,7 +97,7 @@ class Session {
 
 	/** Ends the session; single sign-on sessions continue to the provider's logout page. */
 	async signOut() {
-		const result = await api.POST('/api/v0/auth/logout').catch(() => undefined);
+		const result = await api.POST('/api/v1/auth/logout').catch(() => undefined);
 		const endSessionUrl = result?.data?.end_session_url;
 		if (endSessionUrl) {
 			window.location.assign(endSessionUrl);

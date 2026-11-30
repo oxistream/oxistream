@@ -33,7 +33,7 @@ const CLEANUP_INTERVAL: Duration = Duration::from_hours(1);
 const MAX_USER_AGENT_LEN: usize = 512;
 /// Called server to server by the provider, so it carries no `Origin` and no session; the
 /// signed logout token is its authentication.
-pub const BACKCHANNEL_LOGOUT_PATH: &str = "/api/v0/auth/oidc/backchannel-logout";
+pub const BACKCHANNEL_LOGOUT_PATH: &str = "/api/v1/auth/oidc/backchannel-logout";
 
 #[derive(Clone)]
 pub struct Auth {
@@ -289,9 +289,9 @@ impl FromRequestParts<AppState> for ClientAddr {
 
 /// Paths that need a session or a party guest cookie when `OXISTREAM_REQUIRE_LOGIN` is set.
 fn requires_login(path: &str) -> bool {
-    let protected = path.starts_with("/api/v0/") || path.starts_with("/proxy/");
-    let exempt = path.starts_with("/api/v0/auth/")
-        || path == "/api/v0/instance"
+    let protected = path.starts_with("/api/v1/") || path.starts_with("/proxy/");
+    let exempt = path.starts_with("/api/v1/auth/")
+        || path == "/api/v1/instance"
         || path.starts_with(crate::api::ATOM_FEED_PREFIX)
         || is_party_entry(path);
     protected && !exempt
@@ -300,11 +300,11 @@ fn requires_login(path: &str) -> bool {
 /// What guests need to join a party from its invite link: the room, its WebSocket and the
 /// guest cookie.
 fn is_party_entry(path: &str) -> bool {
-    let Some(rest) = path.strip_prefix("/api/v0/rooms/") else {
+    let Some(rest) = path.strip_prefix("/api/v1/rooms/") else {
         return false;
     };
     let (id, tail) = rest.split_once('/').unwrap_or((rest, ""));
-    crate::api::v0::rooms::is_room_id(id) && matches!(tail, "" | "ws" | "guest")
+    crate::api::v1::rooms::is_room_id(id) && matches!(tail, "" | "ws" | "guest")
 }
 
 /// Lets a party guest through while it is in its room; else the cookie is cleared.
@@ -404,24 +404,24 @@ mod tests {
     #[test]
     fn login_requirement_spares_auth_instance_and_atom_feed() {
         for path in [
-            "/api/v0/search",
-            "/api/v0/videos/x",
+            "/api/v1/search",
+            "/api/v1/videos/x",
             "/proxy/image/x",
             "/proxy/stream/x/1",
-            "/api/v0/rooms",
-            "/api/v0/rooms/short",
-            "/api/v0/rooms/rrrrrrrrrrrrrrrrrrrrrA/other",
+            "/api/v1/rooms",
+            "/api/v1/rooms/short",
+            "/api/v1/rooms/rrrrrrrrrrrrrrrrrrrrrA/other",
         ] {
             assert!(requires_login(path), "{path}");
         }
         for path in [
-            "/api/v0/auth/login",
-            "/api/v0/auth/me",
-            "/api/v0/instance",
-            "/api/v0/feed/atom/token",
-            "/api/v0/rooms/rrrrrrrrrrrrrrrrrrrrrA",
-            "/api/v0/rooms/rrrrrrrrrrrrrrrrrrrrrA/ws",
-            "/api/v0/rooms/rrrrrrrrrrrrrrrrrrrrrA/guest",
+            "/api/v1/auth/login",
+            "/api/v1/auth/me",
+            "/api/v1/instance",
+            "/api/v1/feed/atom/token",
+            "/api/v1/rooms/rrrrrrrrrrrrrrrrrrrrrA",
+            "/api/v1/rooms/rrrrrrrrrrrrrrrrrrrrrA/ws",
+            "/api/v1/rooms/rrrrrrrrrrrrrrrrrrrrrA/guest",
             "/api/openapi.json",
             "/api/docs",
             "/healthz",

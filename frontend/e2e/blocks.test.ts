@@ -41,8 +41,8 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 	const isBlocked = (id: string) => state.blocked.some((b) => b.id === id);
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -55,13 +55,13 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/subscriptions/*', (route) => json(route, { subscribed: false }));
-	await page.route('**/api/v0/subscriptions', (route) => json(route, []));
-	await page.route('**/api/v0/progress?*', (route) => json(route, []));
-	await page.route('**/api/v0/search?*', (route) =>
+	await page.route('**/api/v1/subscriptions/*', (route) => json(route, { subscribed: false }));
+	await page.route('**/api/v1/subscriptions', (route) => json(route, []));
+	await page.route('**/api/v1/progress?*', (route) => json(route, []));
+	await page.route('**/api/v1/search?*', (route) =>
 		json(route, {
 			items: [video('forge000001', FORGE), video('north000001', NORTH)].filter(
 				(item) => !signedIn || !isBlocked(item.channel.id)
@@ -70,7 +70,7 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			corrected_query: null
 		})
 	);
-	await page.route(`**/api/v0/channels/${FORGE.id}`, (route) =>
+	await page.route(`**/api/v1/channels/${FORGE.id}`, (route) =>
 		json(route, {
 			...FORGE,
 			handle: '@hammerandtongs',
@@ -89,13 +89,13 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			}
 		})
 	);
-	await page.route(`**/api/v0/channels/${FORGE.id}/videos?*`, (route) =>
+	await page.route(`**/api/v1/channels/${FORGE.id}/videos?*`, (route) =>
 		json(route, {
 			items: isBlocked(FORGE.id) ? [] : [video('forge000001', FORGE)],
 			continuation: null
 		})
 	);
-	await page.route('**/api/v0/blocks', (route) =>
+	await page.route('**/api/v1/blocks', (route) =>
 		signedIn
 			? json(
 					route,
@@ -103,7 +103,7 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 				)
 			: json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/blocks/*', (route) => {
+	await page.route('**/api/v1/blocks/*', (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		if (request.method() === 'PUT') {

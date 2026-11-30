@@ -50,7 +50,7 @@ fn base_urls(mpd: &str) -> Vec<String> {
 
 #[tokio::test]
 async fn serves_manifest_with_proxied_urls() {
-    let request = Request::get(format!("/api/v0/videos/{VIDEO_ID}/manifest.mpd"))
+    let request = Request::get(format!("/api/v1/videos/{VIDEO_ID}/manifest.mpd"))
         .body(Body::empty())
         .unwrap();
     let response = router().oneshot(request).await.unwrap();
@@ -61,7 +61,7 @@ async fn serves_manifest_with_proxied_urls() {
     );
     assert!(response.headers().contains_key(header::CACHE_CONTROL));
 
-    let (_, mpd) = get(router(), &format!("/api/v0/videos/{VIDEO_ID}/manifest.mpd")).await;
+    let (_, mpd) = get(router(), &format!("/api/v1/videos/{VIDEO_ID}/manifest.mpd")).await;
     assert!(
         mpd.contains(r#"mediaPresentationDuration="PT213S""#),
         "{mpd}"
@@ -86,12 +86,12 @@ async fn serves_manifest_with_proxied_urls() {
 
 #[tokio::test]
 async fn rejects_livestreams_and_invalid_ids() {
-    let (status, body) = get(router(), &format!("/api/v0/videos/{LIVE_ID}/manifest.mpd")).await;
+    let (status, body) = get(router(), &format!("/api/v1/videos/{LIVE_ID}/manifest.mpd")).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(json["code"], "unavailable");
     assert_eq!(json["reason"], "livestream");
 
-    let (status, _) = get(router(), "/api/v0/videos/nope/manifest.mpd").await;
+    let (status, _) = get(router(), "/api/v1/videos/nope/manifest.mpd").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }

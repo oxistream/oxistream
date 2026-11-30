@@ -369,7 +369,7 @@ impl Api {
 
     async fn feed(&self, query: &str) -> Vec<String> {
         let (status, page) = self
-            .send(Method::GET, &format!("/api/v0/feed?{query}"), true, None)
+            .send(Method::GET, &format!("/api/v1/feed?{query}"), true, None)
             .await;
         assert_eq!(status, StatusCode::OK, "{query}: {page}");
         page["items"]
@@ -389,9 +389,9 @@ async fn api_filters_feed_and_marks_videos() {
     let api = Api::new(&db.pool, &alice).await;
 
     for (method, uri) in [
-        (Method::PUT, "/api/v0/hidden-videos/aaaaaaaaaa1"),
-        (Method::DELETE, "/api/v0/hidden-videos/aaaaaaaaaa1"),
-        (Method::PUT, "/api/v0/history/aaaaaaaaaa1"),
+        (Method::PUT, "/api/v1/hidden-videos/aaaaaaaaaa1"),
+        (Method::DELETE, "/api/v1/hidden-videos/aaaaaaaaaa1"),
+        (Method::PUT, "/api/v1/history/aaaaaaaaaa1"),
     ] {
         let (status, _) = api.send(method.clone(), uri, false, Some(json!({}))).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}");
@@ -400,7 +400,7 @@ async fn api_filters_feed_and_marks_videos() {
     let (status, progress) = api
         .send(
             Method::PUT,
-            "/api/v0/history/aaaaaaaaaa2",
+            "/api/v1/history/aaaaaaaaaa2",
             true,
             Some(json!({})),
         )
@@ -419,13 +419,13 @@ async fn api_filters_feed_and_marks_videos() {
     );
 
     let (status, _) = api
-        .send(Method::DELETE, "/api/v0/history/aaaaaaaaaa2", true, None)
+        .send(Method::DELETE, "/api/v1/history/aaaaaaaaaa2", true, None)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT, "unwatched");
     assert_eq!(api.feed("kind=videos&hide_watched=true").await.len(), 3);
 
     let (status, _) = api
-        .send(Method::PUT, "/api/v0/hidden-videos/bbbbbbbbbb1", true, None)
+        .send(Method::PUT, "/api/v1/hidden-videos/bbbbbbbbbb1", true, None)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     assert_eq!(
@@ -435,7 +435,7 @@ async fn api_filters_feed_and_marks_videos() {
     let (status, _) = api
         .send(
             Method::DELETE,
-            "/api/v0/hidden-videos/bbbbbbbbbb1",
+            "/api/v1/hidden-videos/bbbbbbbbbb1",
             true,
             None,
         )
@@ -446,7 +446,7 @@ async fn api_filters_feed_and_marks_videos() {
     let (status, settings) = api
         .send(
             Method::PATCH,
-            "/api/v0/settings",
+            "/api/v1/settings",
             true,
             Some(json!({ "feed_hide_watched": true, "feed_hide_shorts": true })),
         )
@@ -463,14 +463,14 @@ async fn api_rejects_bad_filter_and_mark_input() {
     let alice = seeded(&db.pool).await;
     let api = Api::new(&db.pool, &alice).await;
     for (method, uri, body) in [
-        (Method::GET, "/api/v0/feed?channel=nope", None),
-        (Method::GET, "/api/v0/feed?hide_watched=maybe", None),
-        (Method::PUT, "/api/v0/hidden-videos/nope", None),
-        (Method::DELETE, "/api/v0/hidden-videos/nope", None),
-        (Method::PUT, "/api/v0/history/nope", Some(json!({}))),
+        (Method::GET, "/api/v1/feed?channel=nope", None),
+        (Method::GET, "/api/v1/feed?hide_watched=maybe", None),
+        (Method::PUT, "/api/v1/hidden-videos/nope", None),
+        (Method::DELETE, "/api/v1/hidden-videos/nope", None),
+        (Method::PUT, "/api/v1/history/nope", Some(json!({}))),
         (
             Method::PUT,
-            "/api/v0/history/aaaaaaaaaa1",
+            "/api/v1/history/aaaaaaaaaa1",
             Some(json!({ "duration_seconds": -1 })),
         ),
     ] {
@@ -481,7 +481,7 @@ async fn api_rejects_bad_filter_and_mark_input() {
         let (status, json) = api
             .send(
                 Method::PUT,
-                &format!("/api/v0/history/{id}"),
+                &format!("/api/v1/history/{id}"),
                 true,
                 Some(json!({})),
             )

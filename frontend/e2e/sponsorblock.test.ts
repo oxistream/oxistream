@@ -38,10 +38,10 @@ function serveClip(route: Route) {
 async function mockApi(page: Page, list: unknown[] = segments) {
 	const requests: string[] = [];
 	page.on('request', (request) => requests.push(request.url()));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
 	await page.route('**/proxy/stream/**', serveClip);
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -55,14 +55,14 @@ async function mockApi(page: Page, list: unknown[] = segments) {
 			sponsorblock: true
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route(`**/api/v0/videos/${ID}/manifest.mpd`, (route) =>
+	await page.route(`**/api/v1/videos/${ID}/manifest.mpd`, (route) =>
 		route.fulfill({ status: 200, contentType: 'application/dash+xml', body: MPD })
 	);
-	await page.route(`**/api/v0/videos/${ID}/segments`, (route) => json(route, { segments: list }));
-	await page.route(`**/api/v0/videos/${ID}`, (route) =>
+	await page.route(`**/api/v1/videos/${ID}/segments`, (route) => json(route, { segments: list }));
+	await page.route(`**/api/v1/videos/${ID}`, (route) =>
 		json(route, {
 			id: ID,
 			title: 'Sponsored clip',
@@ -194,7 +194,7 @@ test('the highlight button jumps to the highlight', async ({ page }) => {
 	await page.evaluate(() =>
 		localStorage.setItem('oxistream:sponsorblock', JSON.stringify({ highlight: false }))
 	);
-	const loaded = page.waitForResponse(`**/api/v0/videos/${ID}/segments`);
+	const loaded = page.waitForResponse(`**/api/v1/videos/${ID}/segments`);
 	await page.reload();
 	await loaded;
 	await expect

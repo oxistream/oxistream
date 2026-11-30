@@ -2,7 +2,7 @@
 
 ## Upgrades
 
-1. Read the release notes. Before 1.0, the API (`/api/v0`) and behaviour may change between minor versions.
+1. Read the release notes. Before 1.0, the API (`/api/v1`) and behaviour may change between minor versions.
 2. Back up the database (see below).
 3. Deploy the new image. Migrations from `backend/migrations` run at startup, before the server listens. With several replicas, the first one to start applies them. The others wait on sqlx's migration lock.
 

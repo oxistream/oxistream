@@ -44,7 +44,7 @@ async function mockSearch(page: Page) {
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/search?*', (route) => {
+	await page.route('**/api/v1/search?*', (route) => {
 		const params = new URL(route.request().url()).searchParams;
 		params.delete('q');
 		requests.push(params.toString());

@@ -662,7 +662,7 @@ impl Api {
         let (status, _, bytes) = self
             .request(
                 Method::POST,
-                "/api/v0/subscriptions/import",
+                "/api/v1/subscriptions/import",
                 true,
                 body.into(),
             )
@@ -715,17 +715,17 @@ async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let channels = Arc::new(PgChannelRepository::new(db.pool.clone()));
     let api = Api::new(&db.pool, Feed::new(channels).0).await;
-    let path = format!("/api/v0/subscriptions/{CHANNEL_A}");
+    let path = format!("/api/v1/subscriptions/{CHANNEL_A}");
     let visit = format!("{path}/visit");
     for (method, uri) in [
-        (Method::GET, "/api/v0/subscriptions"),
+        (Method::GET, "/api/v1/subscriptions"),
         (Method::GET, path.as_str()),
         (Method::PUT, path.as_str()),
         (Method::DELETE, path.as_str()),
         (Method::PUT, visit.as_str()),
-        (Method::GET, "/api/v0/feed"),
-        (Method::POST, "/api/v0/subscriptions/import"),
-        (Method::GET, "/api/v0/subscriptions/export?format=newpipe"),
+        (Method::GET, "/api/v1/feed"),
+        (Method::POST, "/api/v1/subscriptions/import"),
+        (Method::GET, "/api/v1/subscriptions/export?format=newpipe"),
     ] {
         let (status, json) = api.send(method.clone(), uri, false).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}");
@@ -740,7 +740,7 @@ async fn api_subscribe_triggers_fetch_and_serves_feed() {
     let channels = Arc::new(PgChannelRepository::new(db.pool.clone()));
     let (feed, mut requests) = Feed::new(channels.clone());
     let api = Api::new(&db.pool, feed).await;
-    let path = format!("/api/v0/subscriptions/{CHANNEL_A}");
+    let path = format!("/api/v1/subscriptions/{CHANNEL_A}");
 
     let (status, json) = api.send(Method::GET, &path, true).await;
     assert_eq!(
@@ -778,18 +778,18 @@ async fn api_subscribe_triggers_fetch_and_serves_feed() {
         .await
         .unwrap();
 
-    let (_, list) = api.send(Method::GET, "/api/v0/subscriptions", true).await;
+    let (_, list) = api.send(Method::GET, "/api/v1/subscriptions", true).await;
     assert_eq!(list[0]["name"], "Alpha");
     assert_eq!(list[0]["has_new"], false, "first fetch");
     sqlx::query("UPDATE subscriptions SET last_visited_at = '2026-01-02 12:00Z'")
         .execute(&db.pool)
         .await
         .unwrap();
-    let (_, list) = api.send(Method::GET, "/api/v0/subscriptions", true).await;
+    let (_, list) = api.send(Method::GET, "/api/v1/subscriptions", true).await;
     assert_eq!(list[0]["has_new"], true);
     let (status, _) = api.send(Method::PUT, &format!("{path}/visit"), true).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (_, list) = api.send(Method::GET, "/api/v0/subscriptions", true).await;
+    let (_, list) = api.send(Method::GET, "/api/v1/subscriptions", true).await;
     assert_eq!(list[0]["has_new"], false, "visited");
     assert!(
         list[0]["avatar"][0]["url"]
@@ -799,7 +799,7 @@ async fn api_subscribe_triggers_fetch_and_serves_feed() {
         "{list}"
     );
 
-    let (status, page) = api.send(Method::GET, "/api/v0/feed?limit=2", true).await;
+    let (status, page) = api.send(Method::GET, "/api/v1/feed?limit=2", true).await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert_eq!(page["items"][0]["id"], "aaaaaaaaaa2");
     assert_eq!(page["items"][0]["channel"]["name"], "Alpha");
@@ -811,7 +811,7 @@ async fn api_subscribe_triggers_fetch_and_serves_feed() {
     let (_, next) = api
         .send(
             Method::GET,
-            &format!("/api/v0/feed?limit=2&continuation={continuation}"),
+            &format!("/api/v1/feed?limit=2&continuation={continuation}"),
             true,
         )
         .await;
@@ -823,7 +823,7 @@ async fn api_subscribe_triggers_fetch_and_serves_feed() {
     assert_eq!(status, StatusCode::NO_CONTENT);
     let (status, _) = api.send(Method::DELETE, &path, true).await;
     assert_eq!(status, StatusCode::NO_CONTENT, "idempotent");
-    let (_, page) = api.send(Method::GET, "/api/v0/feed", true).await;
+    let (_, page) = api.send(Method::GET, "/api/v1/feed", true).await;
     assert_eq!(page["items"].as_array().unwrap().len(), 0);
 }
 
@@ -834,14 +834,14 @@ async fn api_rejects_bad_input() {
     let channels = Arc::new(PgChannelRepository::new(db.pool.clone()));
     let api = Api::new(&db.pool, Feed::new(channels).0).await;
     for (method, uri) in [
-        (Method::PUT, "/api/v0/subscriptions/nope"),
-        (Method::GET, "/api/v0/subscriptions/nope"),
-        (Method::DELETE, "/api/v0/subscriptions/nope"),
-        (Method::PUT, "/api/v0/subscriptions/nope/visit"),
-        (Method::GET, "/api/v0/feed?limit=0"),
-        (Method::GET, "/api/v0/feed?limit=101"),
-        (Method::GET, "/api/v0/feed?continuation=garbage"),
-        (Method::GET, "/api/v0/feed?kind=reels"),
+        (Method::PUT, "/api/v1/subscriptions/nope"),
+        (Method::GET, "/api/v1/subscriptions/nope"),
+        (Method::DELETE, "/api/v1/subscriptions/nope"),
+        (Method::PUT, "/api/v1/subscriptions/nope/visit"),
+        (Method::GET, "/api/v1/feed?limit=0"),
+        (Method::GET, "/api/v1/feed?limit=101"),
+        (Method::GET, "/api/v1/feed?continuation=garbage"),
+        (Method::GET, "/api/v1/feed?kind=reels"),
     ] {
         let (status, json) = api.send(method.clone(), uri, true).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{method} {uri}: {json}");
@@ -897,7 +897,7 @@ async fn api_imports_each_format_idempotently() {
         assert_eq!(json["imported"], 0, "{name}");
     }
 
-    let (_, list) = api.send(Method::GET, "/api/v0/subscriptions", true).await;
+    let (_, list) = api.send(Method::GET, "/api/v1/subscriptions", true).await;
     let names: Vec<_> = list
         .as_array()
         .unwrap()
@@ -941,8 +941,8 @@ async fn api_rejects_bad_imports() {
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{json}");
 
     for uri in [
-        "/api/v0/subscriptions/export?format=opml",
-        "/api/v0/subscriptions/export",
+        "/api/v1/subscriptions/export?format=opml",
+        "/api/v1/subscriptions/export",
     ] {
         let (status, json) = api.send(Method::GET, uri, true).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {json}");
@@ -957,7 +957,7 @@ async fn api_exports_newpipe_and_invidious() {
     let api = Api::new(&db.pool, Feed::new(channels.clone()).0).await;
     for id in [CHANNEL_B, CHANNEL_A] {
         let (status, _) = api
-            .send(Method::PUT, &format!("/api/v0/subscriptions/{id}"), true)
+            .send(Method::PUT, &format!("/api/v1/subscriptions/{id}"), true)
             .await;
         assert_eq!(status, StatusCode::CREATED);
     }
@@ -969,7 +969,7 @@ async fn api_exports_newpipe_and_invidious() {
     let (status, headers, body) = api
         .request(
             Method::GET,
-            "/api/v0/subscriptions/export?format=newpipe",
+            "/api/v1/subscriptions/export?format=newpipe",
             true,
             Body::empty(),
         )
@@ -1003,7 +1003,7 @@ async fn api_exports_newpipe_and_invidious() {
     let (status, _, body) = api
         .request(
             Method::GET,
-            "/api/v0/subscriptions/export?format=invidious",
+            "/api/v1/subscriptions/export?format=invidious",
             true,
             Body::empty(),
         )

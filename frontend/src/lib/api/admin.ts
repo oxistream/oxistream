@@ -33,7 +33,7 @@ export function createAdminUsersQuery(params: () => { q: string; page: number })
 			queryKey: adminKeys.users(q, page),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/admin/users', {
+					await api.GET('/api/v1/admin/users', {
 						params: {
 							query: {
 								q: q || undefined,
@@ -54,7 +54,7 @@ export function createAdminStatusQuery() {
 	return createQuery(() => ({
 		queryKey: adminKeys.status,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/admin/status', { signal })),
+			unwrap(await api.GET('/api/v1/admin/status', { signal })),
 		enabled: isAdmin(),
 		refetchInterval: 30_000
 	}));
@@ -71,8 +71,8 @@ export function createAdminUserMutation() {
 			const path = { id: action.user.id };
 			const result =
 				action.kind === 'delete'
-					? await api.DELETE('/api/v0/admin/users/{id}', { params: { path } })
-					: await api.PATCH('/api/v0/admin/users/{id}', {
+					? await api.DELETE('/api/v1/admin/users/{id}', { params: { path } })
+					: await api.PATCH('/api/v1/admin/users/{id}', {
 							params: { path },
 							body: action.change
 						});

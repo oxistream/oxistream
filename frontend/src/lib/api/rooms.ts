@@ -39,7 +39,7 @@ export function createRoomsQuery() {
 	return createQuery(() => ({
 		queryKey: roomKeys.list,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/rooms', { signal })).map(toRoomListItem),
+			unwrap(await api.GET('/api/v1/rooms', { signal })).map(toRoomListItem),
 		enabled: session.user !== null,
 		staleTime: 10_000
 	}));
@@ -51,7 +51,7 @@ export function createRoomQuery(id: () => string) {
 		return {
 			queryKey: roomKeys.detail(roomId),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
-				unwrap(await api.GET('/api/v0/rooms/{id}', { params: { path: { id: roomId } }, signal })),
+				unwrap(await api.GET('/api/v1/rooms/{id}', { params: { path: { id: roomId } }, signal })),
 			// Ownership depends on the session.
 			enabled: session.ready,
 			retry: (count: number, error: Error) => !isNotFound(error) && count < 2,
@@ -64,7 +64,7 @@ export function createCreateRoomMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (videoId?: string) =>
-			unwrap(await api.POST('/api/v0/rooms', { body: { video_id: videoId } })),
+			unwrap(await api.POST('/api/v1/rooms', { body: { video_id: videoId } })),
 		onSettled: () => void client.invalidateQueries({ queryKey: roomKeys.list })
 	}));
 }
@@ -73,7 +73,7 @@ export function createCloseRoomMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (id: string) => {
-			const { response, error } = await api.DELETE('/api/v0/rooms/{id}', {
+			const { response, error } = await api.DELETE('/api/v1/rooms/{id}', {
 				params: { path: { id } }
 			});
 			if (!response.ok) unwrap({ error, response });

@@ -19,7 +19,7 @@ pub fn router() -> OpenApiRouter<AppState> {
 /// Path of the storyboard track of a video that has one.
 pub fn track_url(player: &rp::VideoPlayer) -> Option<String> {
     (!player.details.is_live && best_frameset(&player.preview_frames).is_some())
-        .then(|| format!("/api/v0/videos/{}/storyboard.vtt", player.details.id))
+        .then(|| format!("/api/v1/videos/{}/storyboard.vtt", player.details.id))
 }
 
 /// Get storyboard

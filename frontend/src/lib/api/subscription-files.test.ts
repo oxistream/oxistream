@@ -27,6 +27,6 @@ describe('subscription files', () => {
 	});
 
 	it('links exports', () => {
-		expect(exportHref('invidious')).toBe('/api/v0/subscriptions/export?format=invidious');
+		expect(exportHref('invidious')).toBe('/api/v1/subscriptions/export?format=invidious');
 	});
 });

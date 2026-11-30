@@ -57,8 +57,8 @@ async function mockApi(page: Page) {
 	let created = 0;
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -71,8 +71,8 @@ async function mockApi(page: Page) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) => json(route, account));
-	await page.route('**/api/v0/settings', (route) =>
+	await page.route('**/api/v1/auth/me', (route) => json(route, account));
+	await page.route('**/api/v1/settings', (route) =>
 		json(route, {
 			video_codecs: [],
 			max_quality: null,
@@ -83,8 +83,8 @@ async function mockApi(page: Page) {
 			feed_hide_shorts: false
 		})
 	);
-	await page.route('**/api/v0/progress?*', (route) => json(route, []));
-	await page.route('**/api/v0/subscriptions', (route) =>
+	await page.route('**/api/v1/progress?*', (route) => json(route, []));
+	await page.route('**/api/v1/subscriptions', (route) =>
 		json(
 			route,
 			CHANNELS.map((channel) => ({
@@ -97,7 +97,7 @@ async function mockApi(page: Page) {
 			}))
 		)
 	);
-	await page.route('**/api/v0/feed?*', (route) => {
+	await page.route('**/api/v1/feed?*', (route) => {
 		const params = new URL(route.request().url()).searchParams;
 		state.feedQueries.push(params.toString());
 		if (params.get('kind') === 'shorts') return json(route, { items: [], continuation: null });
@@ -107,7 +107,7 @@ async function mockApi(page: Page) {
 		const items = VIDEOS.filter((v) => !members || members.includes(v.channel.id)).map(summary);
 		return json(route, { items, continuation: null });
 	});
-	await page.route('**/api/v0/subscription-groups', (route) => {
+	await page.route('**/api/v1/subscription-groups', (route) => {
 		const request = route.request();
 		if (request.method() === 'POST') {
 			const body = request.postDataJSON() as { name: string; channel_ids: string[] };
@@ -123,7 +123,7 @@ async function mockApi(page: Page) {
 		}
 		return json(route, state.groups);
 	});
-	await page.route('**/api/v0/subscription-groups/*', (route) => {
+	await page.route('**/api/v1/subscription-groups/*', (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		const group = state.groups.find((g) => g.id === id);
@@ -138,7 +138,7 @@ async function mockApi(page: Page) {
 		Object.assign(group, body);
 		return json(route, group);
 	});
-	await page.route('**/api/v0/subscription-groups/*/position', (route) => {
+	await page.route('**/api/v1/subscription-groups/*/position', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').at(-2) ?? '';
 		const { index } = route.request().postDataJSON() as { index: number };
 		const group = state.groups.find((g) => g.id === id);
@@ -148,7 +148,7 @@ async function mockApi(page: Page) {
 		state.groups.splice(index, 0, group);
 		return route.fulfill({ status: 204 });
 	});
-	await page.route('**/api/v0/subscription-groups/*/channels/*', (route) => {
+	await page.route('**/api/v1/subscription-groups/*/channels/*', (route) => {
 		const request = route.request();
 		const parts = new URL(request.url()).pathname.split('/');
 		const channel = parts.at(-1) ?? '';

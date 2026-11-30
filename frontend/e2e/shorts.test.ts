@@ -87,17 +87,17 @@ async function mockApi(page: Page, { channelId = CHANNEL } = {}) {
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
 	await page.route('**/proxy/stream/**', serveClip);
-	await page.route('**/api/v0/videos/*/manifest.mpd', (route) =>
+	await page.route('**/api/v1/videos/*/manifest.mpd', (route) =>
 		route.fulfill({
 			status: 200,
 			contentType: 'application/dash+xml',
 			body: mpd(new URL(route.request().url()).pathname.split('/').at(-2)!)
 		})
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) =>
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) =>
 		json(route, details(new URL(route.request().url()).pathname.split('/').pop()!, channelId))
 	);
-	await page.route(`**/api/v0/channels/${CHANNEL}`, (route) =>
+	await page.route(`**/api/v1/channels/${CHANNEL}`, (route) =>
 		json(route, {
 			id: CHANNEL,
 			name: 'Hammer & Tongs',
@@ -114,7 +114,7 @@ async function mockApi(page: Page, { channelId = CHANNEL } = {}) {
 			videos: { items: [], continuation: null }
 		})
 	);
-	await page.route(`**/api/v0/channels/${CHANNEL}/shorts?*`, (route) =>
+	await page.route(`**/api/v1/channels/${CHANNEL}/shorts?*`, (route) =>
 		json(route, { items: [1, 2, 3].map(summary), continuation: null })
 	);
 }
@@ -181,7 +181,7 @@ test('the next short is loaded ahead, and shorts keep no watch state', async ({ 
 	await mockApi(page);
 	const reports: string[] = [];
 	page.on('request', (request) => {
-		if (request.url().includes('/api/v0/progress')) reports.push(request.url());
+		if (request.url().includes('/api/v1/progress')) reports.push(request.url());
 	});
 	const preloaded = page.waitForRequest(`**/proxy/stream/${shortId(2)}/**`);
 	await page.goto(`/shorts/${shortId(1)}`);
@@ -299,7 +299,7 @@ function discovered(n: number) {
 /** Discovery in two pages; the first short links a full video. */
 async function mockDiscovery(page: Page, { signedIn = false } = {}) {
 	const requests: string[] = [];
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn
 			? json(route, {
 					id: '0193a8e4-7f00-7000-8000-000000000001',
@@ -309,14 +309,14 @@ async function mockDiscovery(page: Page, { signedIn = false } = {}) {
 				})
 			: json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/shorts/discover*', (route) => {
+	await page.route('**/api/v1/shorts/discover*', (route) => {
 		const continuation = new URL(route.request().url()).searchParams.get('continuation');
 		requests.push(continuation ?? '');
 		return continuation === 'p2'
 			? json(route, { items: [3, 4].map(discovered), continuation: null })
 			: json(route, { items: [1, 2].map(discovered), continuation: 'p2' });
 	});
-	await page.route(/\/api\/v0\/shorts\/sho[^/]+$/, (route) => {
+	await page.route(/\/api\/v1\/shorts\/sho[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop()!;
 		return json(route, {
 			id,
@@ -325,7 +325,7 @@ async function mockDiscovery(page: Page, { signedIn = false } = {}) {
 				id === shortId(1) ? { id: LINKED, title: 'Forging the knife, start to end' } : null
 		});
 	});
-	await page.route('**/api/v0/feed?*', (route) =>
+	await page.route('**/api/v1/feed?*', (route) =>
 		json(route, { items: [summary(7)], continuation: null })
 	);
 	return requests;
@@ -367,7 +367,7 @@ test('discovery keeps moving in both directions across loaded pages', async ({ p
 	await mockApi(page);
 	await mockDiscovery(page);
 	// Three shorts per page, so the viewer loads more every few shorts.
-	await page.route('**/api/v0/shorts/discover*', (route) => {
+	await page.route('**/api/v1/shorts/discover*', (route) => {
 		const next = Number(new URL(route.request().url()).searchParams.get('continuation') ?? 0);
 		return json(route, {
 			items: [1, 2, 3].map((n) => discovered(next * 3 + n)),
@@ -422,7 +422,7 @@ test('signed-in users switch between discovery and subscriptions', async ({ page
 	);
 	await expect(viewer(page).getByRole('heading', { name: 'Forge short 1' })).toBeVisible();
 
-	const feed = page.waitForRequest((r) => r.url().includes('/api/v0/feed?'));
+	const feed = page.waitForRequest((r) => r.url().includes('/api/v1/feed?'));
 	await feeds.getByRole('link', { name: 'Subscriptions' }).click();
 	expect(new URL((await feed).url()).searchParams.get('kind')).toBe('shorts');
 	await expect(feeds.getByRole('link', { name: 'Subscriptions' })).toHaveAttribute(

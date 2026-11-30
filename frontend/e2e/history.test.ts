@@ -66,8 +66,8 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -80,11 +80,11 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/subscriptions', (route) => json(route, []));
-	await page.route('**/api/v0/history?*', (route) => {
+	await page.route('**/api/v1/subscriptions', (route) => json(route, []));
+	await page.route('**/api/v1/history?*', (route) => {
 		const q = new URL(route.request().url()).searchParams.get('q') ?? '';
 		state.searches.push(q);
 		const items = state.items.filter(
@@ -94,13 +94,13 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 		);
 		return json(route, { items, continuation: null });
 	});
-	await page.route('**/api/v0/history', (route) => {
+	await page.route('**/api/v1/history', (route) => {
 		state.calls.push(`${route.request().method()} all`);
 		state.items = [];
 		return route.fulfill({ status: 204 });
 	});
-	await page.route('**/api/v0/history/continue?*', (route) => json(route, state.items.slice(0, 2)));
-	await page.route('**/api/v0/history/settings', (route) => {
+	await page.route('**/api/v1/history/continue?*', (route) => json(route, state.items.slice(0, 2)));
+	await page.route('**/api/v1/history/settings', (route) => {
 		if (route.request().method() === 'PUT') {
 			const body = route.request().postDataJSON() as { paused?: boolean };
 			if (body.paused !== undefined) state.paused = body.paused;
@@ -108,7 +108,7 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 		}
 		return json(route, { paused: state.paused, retention: state.retention });
 	});
-	await page.route(/\/api\/v0\/history\/hist\w+$/, (route) => {
+	await page.route(/\/api\/v1\/history\/hist\w+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		state.calls.push(`${route.request().method()} ${id}`);
 		state.items = state.items.filter((i) => i.video.id !== id);
@@ -197,7 +197,7 @@ test('feed cards show the progress of started videos', async ({ page }) => {
 		id: `feed${String(n).padStart(6, '0')}A`,
 		title: `Feed video ${n}`
 	});
-	await page.route('**/api/v0/subscriptions', (route) =>
+	await page.route('**/api/v1/subscriptions', (route) =>
 		json(route, [
 			{
 				...channel,
@@ -208,11 +208,11 @@ test('feed cards show the progress of started videos', async ({ page }) => {
 			}
 		])
 	);
-	await page.route('**/api/v0/feed?*', (route) =>
+	await page.route('**/api/v1/feed?*', (route) =>
 		json(route, { items: [1, 2].map(feedVideo), continuation: null })
 	);
 	let requested = '';
-	await page.route('**/api/v0/progress?*', (route) => {
+	await page.route('**/api/v1/progress?*', (route) => {
 		requested = new URL(route.request().url()).searchParams.get('ids') ?? '';
 		return json(route, [
 			{
@@ -236,18 +236,18 @@ test('feed cards show the progress of started videos', async ({ page }) => {
 test('the watch page resumes from the server unless a start time is given', async ({ page }) => {
 	await mockApi(page);
 	const requests: string[] = [];
-	await page.route('**/api/v0/progress/*', (route) => {
+	await page.route('**/api/v1/progress/*', (route) => {
 		requests.push(new URL(route.request().url()).pathname);
 		return json(route, { progress: null });
 	});
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) => json(route, { code: 'not_found' }, 404));
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) => json(route, { code: 'not_found' }, 404));
 
 	await page.goto('/watch?v=k3Rv9fTq2Lw');
-	await expect.poll(() => requests).toEqual(['/api/v0/progress/k3Rv9fTq2Lw']);
+	await expect.poll(() => requests).toEqual(['/api/v1/progress/k3Rv9fTq2Lw']);
 
 	await page.goto('/watch?v=dQw4w9WgXcQ&t=42');
 	await page.waitForLoadState('networkidle');
-	expect(requests).toEqual(['/api/v0/progress/k3Rv9fTq2Lw']);
+	expect(requests).toEqual(['/api/v1/progress/k3Rv9fTq2Lw']);
 });
 
 test('history search filters on the server and survives a reload', async ({ page }) => {

@@ -31,7 +31,7 @@ export function createSettingsQuery() {
 	return createQuery(() => ({
 		queryKey: settingsKeys.all,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/settings', { signal })),
+			unwrap(await api.GET('/api/v1/settings', { signal })),
 		enabled: session.user !== null,
 		staleTime: 5 * 60_000,
 		// Pages wait for it; on failure they go on with the defaults.
@@ -44,7 +44,7 @@ export function createSettingsMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (patch: SettingsPatch) =>
-			unwrap(await api.PATCH('/api/v0/settings', { body: patch })),
+			unwrap(await api.PATCH('/api/v1/settings', { body: patch })),
 		onMutate: async (patch: SettingsPatch) => {
 			await client.cancelQueries({ queryKey: settingsKeys.all });
 			const previous = client.getQueryData<Settings>(settingsKeys.all);
@@ -82,7 +82,7 @@ export async function changePassword(body: {
 	new_password: string;
 }): Promise<AccountResult> {
 	try {
-		const { error, response } = await api.POST('/api/v0/account/password', { body });
+		const { error, response } = await api.POST('/api/v1/account/password', { body });
 		return response.ok
 			? { ok: true }
 			: { ok: false, status: response.status, error: error ?? null };
@@ -96,7 +96,7 @@ export async function deleteAccount(body: {
 	password?: string;
 }): Promise<AccountResult> {
 	try {
-		const { error, response } = await api.DELETE('/api/v0/account', { body });
+		const { error, response } = await api.DELETE('/api/v1/account', { body });
 		return response.ok
 			? { ok: true }
 			: { ok: false, status: response.status, error: error ?? null };

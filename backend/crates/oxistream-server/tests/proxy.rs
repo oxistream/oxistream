@@ -419,7 +419,7 @@ async fn rate_limits_per_client_ip() {
         ..state_without_db()
     });
     let request = |ip: &str| {
-        let mut request = Request::get("/api/v0/instance")
+        let mut request = Request::get("/api/v1/instance")
             .body(Body::empty())
             .unwrap();
         request.extensions_mut().insert(ConnectInfo::<SocketAddr>(

@@ -11,9 +11,9 @@ use crate::AppState;
 mod dto;
 pub mod error;
 mod lang;
-pub(crate) mod v0;
+pub(crate) mod v1;
 
-pub use v0::feed_token::ATOM_FEED_PREFIX;
+pub use v1::feed_token::ATOM_FEED_PREFIX;
 
 #[derive(OpenApi)]
 #[openapi(
@@ -23,8 +23,8 @@ pub use v0::feed_token::ATOM_FEED_PREFIX;
             `Origin` (or `Referer`) header of this instance."
     ),
     components(schemas(
-        v0::rooms::protocol::RoomClientMessage,
-        v0::rooms::protocol::RoomServerMessage
+        v1::rooms::protocol::RoomClientMessage,
+        v1::rooms::protocol::RoomServerMessage
     )),
     modifiers(&SessionCookie)
 )]
@@ -48,7 +48,7 @@ impl Modify for SessionCookie {
 
 fn split() -> (Router<AppState>, Spec) {
     OpenApiRouter::with_openapi(ApiDoc::openapi())
-        .nest("/api/v0", v0::router())
+        .nest("/api/v1", v1::router())
         .split_for_parts()
 }
 

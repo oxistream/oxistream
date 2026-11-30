@@ -10,7 +10,7 @@ Terminate TLS in a reverse proxy and forward everything to port 8080. The app se
 | Cookies | Keep `OXISTREAM_COOKIE_SECURE=true` behind HTTPS. |
 | Host | Pass the original `Host` header, or set `OXISTREAM_PUBLIC_URL`. |
 | Client IP | Set `OXISTREAM_TRUSTED_PROXY_HEADER` to the header your proxy sets, e.g. `X-Forwarded-For`. |
-| WebSockets | Forward `Upgrade` and `Connection` for `/api/v0/rooms/{id}/ws`, and allow long-lived connections. |
+| WebSockets | Forward `Upgrade` and `Connection` for `/api/v1/rooms/{id}/ws`, and allow long-lived connections. |
 | Buffering | Do not buffer responses under `/proxy/`. Video is streamed with range requests. |
 | Timeouts | Allow long reads, e.g. 1 h, for WebSockets and streams. |
 | Metrics | `/metrics` has no authentication. Block it at the proxy if it must not be public. |
@@ -22,7 +22,7 @@ Every request other than GET, HEAD and OPTIONS needs an `Origin` header, or fail
 - the request's `Host` header, or
 - `OXISTREAM_PUBLIC_URL`.
 
-Otherwise the request fails with 403. If the proxy rewrites `Host` (e.g. to `127.0.0.1:8080`), set `OXISTREAM_PUBLIC_URL`. The only exempt endpoint is OIDC back-channel logout (`POST /api/v0/auth/oidc/backchannel-logout`), which the identity provider calls server to server.
+Otherwise the request fails with 403. If the proxy rewrites `Host` (e.g. to `127.0.0.1:8080`), set `OXISTREAM_PUBLIC_URL`. The only exempt endpoint is OIDC back-channel logout (`POST /api/v1/auth/oidc/backchannel-logout`), which the identity provider calls server to server.
 
 ## Cookies
 
@@ -78,7 +78,7 @@ When the header is set, the server takes its last value, i.e. the address your p
     }
     ```
 
-    1.  WebSocket upgrade for watch parties (`/api/v0/rooms/{id}/ws`).
+    1.  WebSocket upgrade for watch parties (`/api/v1/rooms/{id}/ws`).
     2.  Video is streamed with range requests under `/proxy/`. Buffering delays playback.
     3.  Watch party WebSockets and long video responses stay open for a long time.
     4.  Subscription imports may be up to 5 MB.

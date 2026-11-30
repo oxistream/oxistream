@@ -251,11 +251,11 @@ async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool);
     for (method, uri) in [
-        (Method::GET, "/api/v0/queue"),
-        (Method::DELETE, "/api/v0/queue"),
-        (Method::POST, "/api/v0/queue/entries"),
-        (Method::DELETE, "/api/v0/queue/entries/a"),
-        (Method::PUT, "/api/v0/queue/entries/a/position"),
+        (Method::GET, "/api/v1/queue"),
+        (Method::DELETE, "/api/v1/queue"),
+        (Method::POST, "/api/v1/queue/entries"),
+        (Method::DELETE, "/api/v1/queue/entries/a"),
+        (Method::PUT, "/api/v1/queue/entries/a/position"),
     ] {
         let (status, json) = api.send(method.clone(), uri, None, None).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}: {json}");
@@ -272,13 +272,13 @@ async fn api_adds_moves_removes_and_merges() {
     let alice = Some(alice.as_str());
     let bob = Some(bob.as_str());
 
-    let (status, queue) = api.send(Method::GET, "/api/v0/queue", alice, None).await;
+    let (status, queue) = api.send(Method::GET, "/api/v1/queue", alice, None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(queue, json!({ "revision": 0, "entries": [] }));
 
     let body = json!({ "entries": [new_entry("a", VIDEOS[0]), new_entry("b", VIDEOS[1])] });
     let (status, queue) = api
-        .send(Method::POST, "/api/v0/queue/entries", alice, Some(body))
+        .send(Method::POST, "/api/v1/queue/entries", alice, Some(body))
         .await;
     assert_eq!(status, StatusCode::OK, "{queue}");
     assert_eq!(video_ids(&queue), [VIDEOS[0], VIDEOS[1]]);
@@ -296,7 +296,7 @@ async fn api_adds_moves_removes_and_merges() {
 
     let body = json!({ "entries": [new_entry("c", VIDEOS[2])], "position": "start" });
     let (_, queue) = api
-        .send(Method::POST, "/api/v0/queue/entries", alice, Some(body))
+        .send(Method::POST, "/api/v1/queue/entries", alice, Some(body))
         .await;
     assert_eq!(video_ids(&queue), [VIDEOS[2], VIDEOS[0], VIDEOS[1]]);
     assert_eq!(queue["revision"], 2);
@@ -304,7 +304,7 @@ async fn api_adds_moves_removes_and_merges() {
     let (status, queue) = api
         .send(
             Method::PUT,
-            "/api/v0/queue/entries/c/position",
+            "/api/v1/queue/entries/c/position",
             alice,
             Some(json!({ "index": 2 })),
         )
@@ -314,7 +314,7 @@ async fn api_adds_moves_removes_and_merges() {
 
     for _ in 0..2 {
         let (status, queue) = api
-            .send(Method::DELETE, "/api/v0/queue/entries/a", alice, None)
+            .send(Method::DELETE, "/api/v1/queue/entries/a", alice, None)
             .await;
         assert_eq!(status, StatusCode::OK, "removing twice succeeds");
         assert_eq!(video_ids(&queue), [VIDEOS[1], VIDEOS[2]]);
@@ -326,14 +326,14 @@ async fn api_adds_moves_removes_and_merges() {
         "skip_queued": true,
     });
     let (_, queue) = api
-        .send(Method::POST, "/api/v0/queue/entries", alice, Some(body))
+        .send(Method::POST, "/api/v1/queue/entries", alice, Some(body))
         .await;
     assert_eq!(video_ids(&queue), [VIDEOS[1], VIDEOS[2], VIDEOS[0]]);
 
-    let (_, other) = api.send(Method::GET, "/api/v0/queue", bob, None).await;
+    let (_, other) = api.send(Method::GET, "/api/v1/queue", bob, None).await;
     assert_eq!(video_ids(&other), Vec::<&str>::new(), "queues are per user");
 
-    let (status, queue) = api.send(Method::DELETE, "/api/v0/queue", alice, None).await;
+    let (status, queue) = api.send(Method::DELETE, "/api/v1/queue", alice, None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(video_ids(&queue), Vec::<&str>::new());
 }
@@ -364,7 +364,7 @@ async fn api_validates_entries_and_keeps_the_limit() {
         let (status, json) = api
             .send(
                 Method::POST,
-                "/api/v0/queue/entries",
+                "/api/v1/queue/entries",
                 alice,
                 Some(json!({ "entries": entries })),
             )
@@ -372,7 +372,7 @@ async fn api_validates_entries_and_keeps_the_limit() {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{what}: {json}");
     }
     let (status, _) = api
-        .send(Method::DELETE, "/api/v0/queue/entries/a%20b", alice, None)
+        .send(Method::DELETE, "/api/v1/queue/entries/a%20b", alice, None)
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 
@@ -382,7 +382,7 @@ async fn api_validates_entries_and_keeps_the_limit() {
     let (status, _) = api
         .send(
             Method::POST,
-            "/api/v0/queue/entries",
+            "/api/v1/queue/entries",
             alice,
             Some(json!({ "entries": many })),
         )
@@ -395,7 +395,7 @@ async fn api_validates_entries_and_keeps_the_limit() {
     let (status, _) = api
         .send(
             Method::POST,
-            "/api/v0/queue/entries",
+            "/api/v1/queue/entries",
             alice,
             Some(json!({ "entries": full })),
         )
@@ -404,7 +404,7 @@ async fn api_validates_entries_and_keeps_the_limit() {
     let (_, queue) = api
         .send(
             Method::POST,
-            "/api/v0/queue/entries",
+            "/api/v1/queue/entries",
             alice,
             Some(json!({ "entries": [new_entry("top", VIDEOS[1])], "position": "start" })),
         )

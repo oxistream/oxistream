@@ -73,7 +73,7 @@ async function mockApi(
 ) {
 	// Nothing in these tests may reach the backend or YouTube.
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route(`**/api/v0/videos/*/manifest.mpd`, (route) =>
+	await page.route(`**/api/v1/videos/*/manifest.mpd`, (route) =>
 		manifest.status === 200
 			? route.fulfill({
 					status: 200,
@@ -82,7 +82,7 @@ async function mockApi(
 				})
 			: route.fulfill({ status: manifest.status, json: manifest.body })
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) =>
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) =>
 		route.fulfill({ status: details.status, json: details.body })
 	);
 }

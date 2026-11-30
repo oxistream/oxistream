@@ -313,7 +313,7 @@ export class Party {
 		if (!id || !this.#needsGuestPass() || this.status !== 'open') return;
 		const confirm = async () => {
 			const { response } = await api
-				.POST('/api/v0/rooms/{id}/guest', {
+				.POST('/api/v1/rooms/{id}/guest', {
 					params: { path: { id } },
 					body: { guest_key: guestKey() }
 				})
@@ -514,7 +514,7 @@ export class Party {
 		clearInterval(this.#guestRenew);
 		if (this.id && this.#needsGuestPass()) {
 			void api
-				.DELETE('/api/v0/rooms/{id}/guest', { params: { path: { id: this.id } } })
+				.DELETE('/api/v1/rooms/{id}/guest', { params: { path: { id: this.id } } })
 				.catch(() => undefined);
 		}
 		this.guest = false;

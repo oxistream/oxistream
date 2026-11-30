@@ -1,5 +1,5 @@
 ---
-source: crates/oxistream-server/src/api/v0/storyboard.rs
+source: crates/oxistream-server/src/api/v1/storyboard.rs
 expression: vtt
 ---
 WEBVTT

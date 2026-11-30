@@ -53,4 +53,4 @@ Things to look for:
 - Many failing channels, or a last run stopped by blocking: YouTube is throttling the instance's IP. See [YouTube blocks](../troubleshooting.md#youtube-blocks-and-403s).
 - SSO enabled but not discovered: the provider is unreachable or the issuer is wrong. `/readyz` fails as well.
 
-The same data is available as JSON from `GET /api/v0/admin/status`.
+The same data is available as JSON from `GET /api/v1/admin/status`.

@@ -172,7 +172,7 @@ pub struct OidcConfig {
     /// Members of this group are admins; when unset, roles are not synced.
     pub admin_group: Option<String>,
     pub groups_claim: String,
-    /// `{public origin}/api/v0/auth/oidc/callback`.
+    /// `{public origin}/api/v1/auth/oidc/callback`.
     pub redirect_url: String,
     /// Where the provider sends the browser after RP-initiated logout.
     pub post_logout_redirect_url: String,
@@ -184,7 +184,7 @@ impl OidcConfig {
     pub const DEFAULT_SCOPES: &str = "openid profile email";
     pub const DEFAULT_NAME: &str = "SSO";
     pub const DEFAULT_GROUPS_CLAIM: &str = "groups";
-    pub const CALLBACK_PATH: &str = "/api/v0/auth/oidc/callback";
+    pub const CALLBACK_PATH: &str = "/api/v1/auth/oidc/callback";
 
     /// A configuration with defaults for everything that is not given.
     pub fn new(
@@ -926,7 +926,7 @@ mod tests {
         assert_eq!(oidc.client_secret, None);
         assert_eq!(
             oidc.redirect_url,
-            "https://tube.example.com/api/v0/auth/oidc/callback"
+            "https://tube.example.com/api/v1/auth/oidc/callback"
         );
         assert_eq!(oidc.post_logout_redirect_url, "https://tube.example.com/");
     }

@@ -43,7 +43,7 @@ The replicas have different `OXISTREAM_PROXY_SECRET` values, the secret changed,
 
 - "The sign-in provider cannot be reached right now": OIDC discovery has not succeeded yet. `/readyz` answers `OIDC provider not discovered` meanwhile, see [below](#readyz-fails).
 - No SSO button: OIDC needs both `OXISTREAM_OIDC_ISSUER` and `OXISTREAM_OIDC_CLIENT_ID`.
-- The provider rejects the redirect URI: register exactly `{PUBLIC_URL}/api/v0/auth/oidc/callback`, with `OXISTREAM_PUBLIC_URL` as the external origin. See [OIDC setup](advanced/authentication.md#setup).
+- The provider rejects the redirect URI: register exactly `{PUBLIC_URL}/api/v1/auth/oidc/callback`, with `OXISTREAM_PUBLIC_URL` as the external origin. See [OIDC setup](advanced/authentication.md#setup).
 - A user is not admin although they are in the admin group: the value must match the groups claim exactly, e.g. `/admins` for Keycloak's full group paths. See [admin role from groups](advanced/authentication.md#admin-role-from-groups).
 - An admin lost the role after signing in: with an admin group, every sign-in syncs the role from the groups claim, even for the last admin. Add them to the group at the provider. Local registrations do not become admin while an admin group is set.
 - No admin although the first user signed in through SSO: SSO accounts become admin only through `OXISTREAM_OIDC_ADMIN_GROUP`. Set it, or, without an admin group, register a local account: while there is no active admin, it becomes one. See [first admin](advanced/authentication.md#first-admin).
@@ -52,7 +52,7 @@ The replicas have different `OXISTREAM_PROXY_SECRET` values, the secret changed,
 
 ### Watch parties do not connect or keep disconnecting
 
-The proxy does not forward the WebSocket upgrade for `/api/v0/rooms/{id}/ws`, or closes idle connections early. Forward `Upgrade` and `Connection`, and allow long reads. See the [reverse proxy examples](advanced/reverse-proxy.md#examples).
+The proxy does not forward the WebSocket upgrade for `/api/v1/rooms/{id}/ws`, or closes idle connections early. Forward `Upgrade` and `Connection`, and allow long reads. See the [reverse proxy examples](advanced/reverse-proxy.md#examples).
 
 ### Subscription import fails with 413
 

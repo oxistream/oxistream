@@ -77,7 +77,7 @@ export function createPlaylistsQuery(videoId: () => string | undefined = () => u
 			queryKey: playlistKeys.list(video),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/playlists', {
+					await api.GET('/api/v1/playlists', {
 						params: { query: { video_id: video } },
 						signal
 					})
@@ -96,7 +96,7 @@ export function createPlaylistQuery(id: () => string | null | undefined) {
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				toPlaylistDetails(
 					unwrap(
-						await api.GET('/api/v0/playlists/{id}', {
+						await api.GET('/api/v1/playlists/{id}', {
 							params: { path: { id: listId } },
 							signal
 						})
@@ -118,7 +118,7 @@ export function createCreatePlaylistMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (fields: PlaylistFields) =>
-			toPlaylist(unwrap(await api.POST('/api/v0/playlists', { body: fields }))),
+			toPlaylist(unwrap(await api.POST('/api/v1/playlists', { body: fields }))),
 		onSettled: () => invalidateLists(client)
 	}));
 }
@@ -129,7 +129,7 @@ export function createUpdatePlaylistMutation() {
 		mutationFn: async ({ id, fields }: { id: string; fields: Partial<PlaylistFields> }) =>
 			toPlaylist(
 				unwrap(
-					await api.PATCH('/api/v0/playlists/{id}', {
+					await api.PATCH('/api/v1/playlists/{id}', {
 						params: { path: { id } },
 						body: fields
 					})
@@ -148,7 +148,7 @@ export function createDeletePlaylistMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (id: string) => {
-			const { response, error } = await api.DELETE('/api/v0/playlists/{id}', {
+			const { response, error } = await api.DELETE('/api/v1/playlists/{id}', {
 				params: { path: { id } }
 			});
 			if (!response.ok) unwrap({ error, response });
@@ -168,11 +168,11 @@ export function createPlaylistItemMutation() {
 		mutationFn: async ({ playlistId, videoId, add }: ItemChange) => {
 			const params = { params: { path: { id: playlistId, video_id: videoId } } };
 			if (add) {
-				unwrap(await api.PUT('/api/v0/playlists/{id}/items/{video_id}', params));
+				unwrap(await api.PUT('/api/v1/playlists/{id}/items/{video_id}', params));
 				return;
 			}
 			const { response, error } = await api.DELETE(
-				'/api/v0/playlists/{id}/items/{video_id}',
+				'/api/v1/playlists/{id}/items/{video_id}',
 				params
 			);
 			if (!response.ok) unwrap({ error, response });
@@ -224,7 +224,7 @@ export function createMoveItemMutation() {
 	return createMutation(() => ({
 		mutationFn: async ({ playlistId, videoId, to }: Move) => {
 			const { response, error } = await api.PUT(
-				'/api/v0/playlists/{id}/items/{video_id}/position',
+				'/api/v1/playlists/{id}/items/{video_id}/position',
 				{ params: { path: { id: playlistId, video_id: videoId } }, body: { index: to } }
 			);
 			if (!response.ok) unwrap({ error, response });
@@ -259,7 +259,7 @@ export function useLastPlayed() {
 			old ? { ...old, lastVideoId: videoId } : old
 		);
 		await api
-			.PUT('/api/v0/playlists/{id}/last-played', {
+			.PUT('/api/v1/playlists/{id}/last-played', {
 				params: { path: { id: playlistId } },
 				body: { video_id: videoId }
 			})

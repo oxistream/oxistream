@@ -15,7 +15,7 @@ function trendingOptions(category: TrendingCategory, enabled: boolean) {
 		queryKey: ['trending', category, locale] as const,
 		queryFn: async ({ signal }: { signal: AbortSignal }): Promise<VideoSummary[]> =>
 			unwrap(
-				await api.GET('/api/v0/trending', {
+				await api.GET('/api/v1/trending', {
 					params: { query: { category }, header: { 'Accept-Language': locale } },
 					signal
 				})

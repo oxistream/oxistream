@@ -51,7 +51,7 @@ export function createFollowedPlaylistsQuery() {
 	return createQuery(() => ({
 		queryKey: followKeys.list,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/playlist-follows', { signal })).map(toFollowedPlaylist),
+			unwrap(await api.GET('/api/v1/playlist-follows', { signal })).map(toFollowedPlaylist),
 		enabled: session.user !== null,
 		staleTime: 60_000,
 		refetchInterval: (query: { state: { data?: FollowedPlaylist[] } }) =>
@@ -66,7 +66,7 @@ export function createFollowStateQuery(playlistId: () => string | undefined) {
 			queryKey: followKeys.state(id),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/playlist-follows/{playlist_id}', {
+					await api.GET('/api/v1/playlist-follows/{playlist_id}', {
 						params: { path: { playlist_id: id } },
 						signal
 					})
@@ -86,11 +86,11 @@ export function createFollowMutation() {
 		mutationFn: async ({ playlistId, follow }: FollowChange) => {
 			const params = { params: { path: { playlist_id: playlistId } } };
 			if (follow) {
-				unwrap(await api.PUT('/api/v0/playlist-follows/{playlist_id}', params));
+				unwrap(await api.PUT('/api/v1/playlist-follows/{playlist_id}', params));
 				return;
 			}
 			const { response, error } = await api.DELETE(
-				'/api/v0/playlist-follows/{playlist_id}',
+				'/api/v1/playlist-follows/{playlist_id}',
 				params
 			);
 			if (!response.ok) unwrap({ error, response });
@@ -116,7 +116,7 @@ export function useMarkSeen() {
 	const client = useQueryClient();
 	return async (playlistId: string) => {
 		const { response } = await api
-			.PUT('/api/v0/playlist-follows/{playlist_id}/seen', {
+			.PUT('/api/v1/playlist-follows/{playlist_id}/seen', {
 				params: { path: { playlist_id: playlistId } }
 			})
 			.catch(() => ({ response: undefined }));
@@ -134,7 +134,7 @@ export function createImportPlaylistMutation() {
 		mutationFn: async (playlistId: string): Promise<Playlist> =>
 			toPlaylist(
 				unwrap(
-					await api.POST('/api/v0/playlists/import', {
+					await api.POST('/api/v1/playlists/import', {
 						params: { header: { 'Accept-Language': getLocale() } },
 						body: { playlist_id: playlistId }
 					})
