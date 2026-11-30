@@ -2,9 +2,11 @@
 
 ## Upgrades
 
-1. Read the release notes. Before 1.0, the API (`/api/v1`) and behaviour may change between minor versions.
+Versions follow [semantic versioning](https://semver.org). Minor and patch releases are compatible; a new major version may contain breaking changes to configuration, the API (`/api/v1`) or behaviour. [GitHub Releases](https://github.com/oxistream/oxistream/releases) lists the changes of each release.
+
+1. Read the release notes, especially before a new major version.
 2. Back up the database (see below).
-3. Deploy the new image. Migrations from `backend/migrations` run at startup, before the server listens. With several replicas, the first one to start applies them. The others wait on sqlx's migration lock.
+3. Bump the image tag (or the chart version) and deploy. Migrations from `backend/migrations` run at startup, before the server listens. With several replicas, the first one to start applies them. The others wait on sqlx's migration lock.
 
 !!! warning "No downgrades"
 

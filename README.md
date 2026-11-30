@@ -13,8 +13,6 @@ A self-hosted, privacy-friendly YouTube frontend with accounts, subscriptions, p
 
 Oxistream fetches everything from YouTube on the server and streams video, audio, thumbnails and subtitles through its own proxy. Browsers never talk to Google, and no YouTube account is used.
 
-> Oxistream has not had a first release yet. Expect breaking changes.
-
 ## Features
 
 - **Watching**: DASH player with all qualities, codecs and audio tracks, subtitles, chapters, a searchable transcript, keyboard shortcuts, sleep timer and loop. A mini player keeps playing while you browse.
@@ -30,19 +28,20 @@ Oxistream fetches everything from YouTube on the server and streams video, audio
 ## Quick start
 
 ```sh
-cd deploy/compose
+git clone https://github.com/oxistream/oxistream.git
+cd oxistream/deploy/compose
 cp .env.example .env
 # Set POSTGRES_PASSWORD and OXISTREAM_PROXY_SECRET in .env
 docker compose up -d
 ```
 
-Open `http://localhost:8080` and register. The first local account becomes the admin.
+Compose pulls `ghcr.io/oxistream/oxistream:1`. Open `http://localhost:8080` and register. The first local account becomes the admin.
 
 ## Documentation
 
 The [documentation](https://oxistream.github.io/oxistream/) ([source](docs/)) covers setup (Docker, Compose, Kubernetes), usage, configuration, administration, reverse proxies, authentication, replicas, privacy, the API, development, a FAQ and troubleshooting.
 
-Deployment files live in [`deploy/compose`](deploy/compose/README.md) and [`deploy/helm/oxistream`](deploy/helm/oxistream/README.md). Release images are published as `ghcr.io/OWNER/oxistream`.
+Deployment files live in [`deploy/compose`](deploy/compose/README.md) and [`deploy/helm/oxistream`](deploy/helm/oxistream/README.md). Releases publish the image `ghcr.io/oxistream/oxistream` and the Helm chart `oci://ghcr.io/oxistream/charts/oxistream`. Changes are listed in [GitHub Releases](https://github.com/oxistream/oxistream/releases).
 
 ## Acknowledgements
 

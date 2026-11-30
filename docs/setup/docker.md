@@ -4,20 +4,22 @@ Oxistream ships as a single image: the server with the frontend embedded, plus `
 
 ## Images
 
-Releases publish `ghcr.io/OWNER/oxistream` for `linux/amd64` and `linux/arm64`:
+Releases publish `ghcr.io/oxistream/oxistream` for `linux/amd64` and `linux/arm64`. Versions follow [semantic versioning](https://semver.org), and [GitHub Releases](https://github.com/oxistream/oxistream/releases) lists the changes of each one.
 
 | Tag | Moves on |
 | --- | --- |
-| `X.Y.Z` | never |
-| `X.Y` | every patch release |
-| `X` | every minor release, from 1.0 on |
-| `latest` | every release except pre-releases (`-rc.1` etc.) |
+| `X.Y.Z`, e.g. `1.0.0` | never |
+| `X.Y`, e.g. `1.0` | every patch release |
+| `X`, e.g. `1` | every minor and patch release |
+| `latest` | every release, including major ones |
 | `sha-<commit>` | never |
+
+Use the major tag (`:1`) to get fixes and features without breaking changes, or pin `X.Y.Z` and upgrade by hand. Avoid `latest`, it moves across major versions.
 
 Each image carries SBOM and provenance attestations:
 
 ```sh
-gh attestation verify oci://ghcr.io/OWNER/oxistream:X.Y.Z --owner OWNER
+gh attestation verify oci://ghcr.io/oxistream/oxistream:X.Y.Z --owner oxistream
 ```
 
 ## Run
@@ -28,7 +30,7 @@ docker run -d --name oxistream -p 8080:8080 \
   -e OXISTREAM_DATABASE_URL=postgres://oxistream:secret@db:5432/oxistream \
   -e OXISTREAM_PROXY_SECRET="$(cat proxy-secret)" \
   -v oxistream-cache:/var/lib/oxistream \
-  ghcr.io/OWNER/oxistream:X.Y.Z
+  ghcr.io/oxistream/oxistream:1
 ```
 
 !!! warning "Keep the proxy secret stable"
@@ -63,18 +65,18 @@ The root `Dockerfile` builds the frontend and the server, and downloads a pinned
 
 ```sh
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION=0.1.0 \
+  --build-arg VERSION="$(git describe --tags --always)" \
   --build-arg OXISTREAM_GIT_SHA="$(git rev-parse HEAD)" \
   -t oxistream .
 ```
 
 | Build argument | Description |
 | --- | --- |
-| `VERSION` | `org.opencontainers.image.version` label. Default `dev`. |
+| `VERSION` | `org.opencontainers.image.version` label. Default `dev`; release builds set the release version. |
 | `OXISTREAM_GIT_SHA` | Commit, compiled in for the admin status page. |
 | `SOURCE_URL` | `org.opencontainers.image.source` label. |
 | `BOTGUARD_VERSION`, `BOTGUARD_SHA256_AMD64`, `BOTGUARD_SHA256_ARM64` | `rustypipe-botguard` release and checksums. |
 
 ## Upgrade
 
-Pull the new tag and recreate the container. Migrations run at startup. See [Upgrades](../administration/upgrades.md#upgrades).
+With the major tag, pull it again and recreate the container. With a pinned version, change the tag first. Migrations run at startup. See [Upgrades](../administration/upgrades.md#upgrades).

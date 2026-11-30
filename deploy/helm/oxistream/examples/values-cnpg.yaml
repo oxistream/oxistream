@@ -1,7 +1,4 @@
 # Oxistream on a CloudNativePG cluster (see cnpg-cluster.yaml), behind an Ingress with TLS.
-image:
-  repository: ghcr.io/example/oxistream
-
 replicaCount: 2
 
 database:

@@ -2,9 +2,11 @@ name: oxistream
 
 services:
   oxistream:
-    image: ${OXISTREAM_IMAGE:-oxistream:local}
-    build:
-      context: ../..
+    image: ${OXISTREAM_IMAGE:-ghcr.io/oxistream/oxistream:1}
+    # To build from source, uncomment and set OXISTREAM_IMAGE=oxistream:local,
+    # then run docker compose up -d --build.
+    # build:
+    #   context: ../..
     restart: unless-stopped
     depends_on:
       postgres:

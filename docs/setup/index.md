@@ -68,14 +68,13 @@ Oxistream is a single container image for `linux/amd64` and `linux/arm64`, next 
       -e OXISTREAM_DATABASE_URL=postgres://oxistream:secret@db:5432/oxistream \
       -e OXISTREAM_PROXY_SECRET="$(cat proxy-secret)" \
       -v oxistream-cache:/var/lib/oxistream \
-      ghcr.io/OWNER/oxistream:X.Y.Z
+      ghcr.io/oxistream/oxistream:1
     ```
 
 === "Helm"
 
     ```sh
-    helm install oxistream oci://ghcr.io/OWNER/charts/oxistream --version X.Y.Z \
-      --set image.repository=ghcr.io/OWNER/oxistream \
+    helm install oxistream oci://ghcr.io/oxistream/charts/oxistream --version X.Y.Z \
       --set database.url='postgres://oxistream:secret@postgres:5432/oxistream' \
       --set config.OXISTREAM_PUBLIC_URL=https://oxistream.example.com
     ```
