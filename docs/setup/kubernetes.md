@@ -12,7 +12,7 @@ helm install oxistream oci://ghcr.io/oxistream/charts/oxistream --version X.Y.Z 
   --set config.OXISTREAM_PUBLIC_URL=https://oxistream.example.com
 ```
 
-The image is `ghcr.io/oxistream/oxistream`, and its tag defaults to the chart's `appVersion`, so the chart version pins the image. Migrations run at startup. The first local account to register becomes admin.
+The image is `ghcr.io/oxistream/oxistream`, and its tag defaults to the chart's `appVersion`, so the chart version pins the image. The chart in the repository is versioned `0.0.0` and only gets the real version when a release packages it, so set `image.tag` when installing it from a checkout. Migrations run at startup. The first local account to register becomes admin.
 
 To upgrade, run `helm upgrade` with the new `--version` and the same values. Read the [release notes](https://github.com/oxistream/oxistream/releases) before a new major version.
 

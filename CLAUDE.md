@@ -22,6 +22,8 @@ Self-hosted, privacy-friendly YouTube frontend inspired by Invidious and Piped. 
   - Breaking: `type(scope)!:` plus `BREAKING CHANGE:` footer.
   - Never add a `Co-Authored-By` trailer.
 - Linear history only. No merge commits, no squash.
+- Merges to `main` release automatically (semantic-release, after green CI): `feat` minor, `fix`/`perf` patch, breaking major, other types no release. Commit subjects become the GitHub release notes (the changelog).
+  - Breaking: an `OXISTREAM_*` variable renamed, removed, changing meaning or becoming required; an upgrade needing a manual step or a migration that cannot simply run forward; Helm values renamed or removed; YouTube-style routes changed; something under `/api/v1` removed or renamed (new endpoints and fields are not). UI-only changes and YouTube extraction fixes never are.
 - Planning lives on GitHub: one milestone per phase, one issue per task, labels `area/backend|frontend|dash|auth|infra`.
 - Every task: sub-agent in its own git worktree, branch `type/<issue>-short-name`, pushed, PR with `Closes #<issue>`.
 - Merge via "Rebase and merge" only, after:
@@ -211,4 +213,5 @@ RustyPipe returns no MPD for regular videos, so `oxistream-dash` generates one p
 - `deploy/compose/`: Compose setup with Postgres.
 - `deploy/helm/oxistream`: Helm chart with example values for a CloudNativePG `Cluster`.
 - CI via GitHub Actions; images published to GHCR.
-  - `release.yml` on `vX.Y.Z` tags: checks the tag against the workspace version, `Cargo.lock` and `Chart.yaml` (`version`, `appVersion`), pushes the multi-arch image (SBOM, provenance, attestation) and the chart to `oci://ghcr.io/<owner>/charts`; manual runs default to a dry run.
+  - `release.yml` on `workflow_run` of a successful CI push to `main`: semantic-release (`.github/release/`, conventionalcommits preset) tags `vX.Y.Z` and writes the GitHub release; then the same run pushes the multi-arch image (SBOM, provenance, attestation) and the chart to `oci://ghcr.io/<owner>/charts`. First release `v1.0.0`. Manual runs are `--dry-run` (optionally building without pushing).
+  - Repo version stays `0.0.0` (workspace, `Chart.yaml`), no bot commits, no `CHANGELOG.md`. The build injects the real one: `OXISTREAM_VERSION` at compile time (`VERSION` build arg, read via `oxistream_server::VERSION`), OCI labels and tags, `helm package --version --app-version`.

@@ -1,32 +1,79 @@
 name: Release
 
+# Runs after CI succeeded on main, so only green commits are released. Tags pushed
+# with GITHUB_TOKEN start no workflows, so image and chart are built here as well.
 on:
-  push:
-    tags: ['v*.*.*']
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
-      ref:
-        description: Tag to release (vX.Y.Z); with dry run also a branch or commit
-        required: true
-      dry-run:
-        description: Build without pushing
+      build:
+        description: Also build the image and chart of the computed version (nothing is pushed)
         type: boolean
-        default: true
+        default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ inputs.ref || github.ref }}
+  group: ${{ github.workflow }}
   cancel-in-progress: false
 
 permissions:
   contents: read
 
 env:
-  REF: ${{ inputs.ref || github.ref_name }}
-  PUSH: ${{ github.event_name == 'push' || !inputs.dry-run }}
+  DRY_RUN: ${{ github.event_name == 'workflow_dispatch' }}
   CHART: deploy/helm/oxistream
 
 jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs: &release-outputs
+      version: ${{ steps.release.outputs.version }}
+      git-head: ${{ steps.release.outputs.git-head }}
+      prerelease: ${{ steps.release.outputs.prerelease }}
+    defaults: &release-defaults
+      run:
+        working-directory: .github/release
+    steps: &release-steps
+      - uses: actions/checkout@v7
+        with:
+          # The commit CI tested; semantic-release skips it if main moved on since.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .github/release/package.json
+          cache: npm
+          cache-dependency-path: .github/release/package-lock.json
+      - run: npm ci --ignore-scripts
+      - name: semantic-release
+        id: release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx --no-install semantic-release ${{ env.DRY_RUN == 'true' && '--dry-run' || '' }}
+
+  # Same steps with a read-only token: computes the next version and notes, pushes nothing.
+  dry-run:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs: *release-outputs
+    defaults: *release-defaults
+    steps: *release-steps
+
   image:
+    needs: [release, dry-run]
+    if: >-
+      !cancelled() && !contains(needs.*.result, 'failure') &&
+      (needs.release.outputs.version != '' || (inputs.build && needs.dry-run.outputs.version != ''))
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -34,43 +81,23 @@ jobs:
       packages: write
       id-token: write
       attestations: write
-    outputs:
-      version: ${{ steps.version.outputs.version }}
+    env:
+      VERSION: ${{ needs.release.outputs.version || needs.dry-run.outputs.version }}
+      PRERELEASE: ${{ needs.release.outputs.prerelease || needs.dry-run.outputs.prerelease }}
+      GIT_HEAD: ${{ needs.release.outputs.git-head || needs.dry-run.outputs.git-head }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.REF }}
-      - name: Check versions
+          ref: ${{ env.GIT_HEAD }}
+          persist-credentials: false
+      - name: Image metadata
         id: version
         run: |
-          cargo=$(python3 -c 'import tomllib; print(tomllib.load(open("backend/Cargo.toml", "rb"))["workspace"]["package"]["version"])')
-          lock=$(python3 -c 'import tomllib; print(next(p["version"] for p in tomllib.load(open("backend/Cargo.lock", "rb"))["package"] if p["name"] == "oxistream-server"))')
-          app=$(yq '.appVersion' "$CHART/Chart.yaml")
-          chart=$(yq '.version' "$CHART/Chart.yaml")
-          if [[ "$REF" =~ ^v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]] && git ls-remote --exit-code --tags origin "refs/tags/$REF" > /dev/null; then
-            version=${BASH_REMATCH[1]}
-          elif [[ "$PUSH" == "true" ]]; then
-            echo "::error::$REF is not a semver tag vX.Y.Z" >&2
-            exit 1
-          else
-            version=$cargo
-          fi
-          status=0
-          for pair in "Cargo.toml:$cargo" "Cargo.lock:$lock" "Chart.yaml appVersion:$app" "Chart.yaml version:$chart"; do
-            if [[ "${pair##*:}" != "$version" ]]; then
-              echo "::error::${pair%:*} is ${pair##*:}, expected $version" >&2
-              status=1
-            fi
-          done
-          [[ "$version" == *-* ]] && prerelease=true || prerelease=false
           {
-            echo "version=$version"
-            echo "prerelease=$prerelease"
             echo "sha=$(git rev-parse HEAD)"
             echo "short-sha=$(git rev-parse --short=7 HEAD)"
             echo "image=ghcr.io/${GITHUB_REPOSITORY,,}"
           } >> "$GITHUB_OUTPUT"
-          exit "$status"
       - uses: docker/metadata-action@v6
         id: meta
         env:
@@ -79,27 +106,27 @@ jobs:
           images: ${{ steps.version.outputs.image }}
           flavor: latest=false
           tags: |
-            type=semver,pattern={{version}},value=v${{ steps.version.outputs.version }}
-            type=semver,pattern={{major}}.{{minor}},value=v${{ steps.version.outputs.version }}
-            type=semver,pattern={{major}},value=v${{ steps.version.outputs.version }},enable=${{ !startsWith(steps.version.outputs.version, '0.') }}
-            type=raw,value=latest,enable=${{ steps.version.outputs.prerelease == 'false' }}
+            type=semver,pattern={{version}},value=v${{ env.VERSION }}
+            type=semver,pattern={{major}}.{{minor}},value=v${{ env.VERSION }}
+            type=semver,pattern={{major}},value=v${{ env.VERSION }},enable=${{ !startsWith(env.VERSION, '0.') }}
+            type=raw,value=latest,enable=${{ env.PRERELEASE == 'false' }}
             type=raw,value=sha-${{ steps.version.outputs.short-sha }}
           # Keep the Dockerfile's labels where metadata-action would use repository metadata.
           labels: |
             org.opencontainers.image.title=Oxistream
             org.opencontainers.image.description=Self-hosted, privacy-friendly YouTube frontend
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.version=${{ env.VERSION }}
             org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
           annotations: |
             org.opencontainers.image.title=Oxistream
             org.opencontainers.image.description=Self-hosted, privacy-friendly YouTube frontend
             org.opencontainers.image.licenses=AGPL-3.0-or-later
-            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.version=${{ env.VERSION }}
             org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
       - uses: docker/setup-buildx-action@v4
       - uses: docker/login-action@v4
-        if: env.PUSH == 'true'
+        if: env.DRY_RUN != 'true'
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -109,12 +136,12 @@ jobs:
         with:
           context: .
           platforms: linux/amd64,linux/arm64
-          push: ${{ env.PUSH == 'true' }}
+          push: ${{ env.DRY_RUN != 'true' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           annotations: ${{ steps.meta.outputs.annotations }}
           build-args: |
-            VERSION=${{ steps.version.outputs.version }}
+            VERSION=${{ env.VERSION }}
             OXISTREAM_GIT_SHA=${{ steps.version.outputs.sha }}
             SOURCE_URL=${{ github.server_url }}/${{ github.repository }}
           provenance: mode=max
@@ -125,32 +152,35 @@ jobs:
             type=gha,scope=release
           cache-to: type=gha,scope=release,mode=max
       - uses: actions/attest-build-provenance@v4
-        if: env.PUSH == 'true'
+        if: env.DRY_RUN != 'true'
         with:
           subject-name: ${{ steps.version.outputs.image }}
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
   chart:
-    needs: image
+    needs: [release, dry-run, image]
+    if: ${{ !cancelled() && needs.image.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
       packages: write
+    env:
+      VERSION: ${{ needs.release.outputs.version || needs.dry-run.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ env.REF }}
+          ref: ${{ needs.release.outputs.git-head || needs.dry-run.outputs.git-head }}
+          persist-credentials: false
       - uses: azure/setup-helm@v5
         with:
           version: v4.3.2
       - name: Package chart
-        run: helm package "$CHART" --destination "$RUNNER_TEMP/chart"
+        run: helm package "$CHART" --version "$VERSION" --app-version "$VERSION" --destination "$RUNNER_TEMP/chart"
       - name: Push chart
-        if: env.PUSH == 'true'
+        if: env.DRY_RUN != 'true'
         env:
-          VERSION: ${{ needs.image.outputs.version }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "$TOKEN" | helm registry login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
