@@ -62,7 +62,7 @@ export function createVideoProgressQuery(videoId: () => string | null) {
 			queryKey: historyKeys.video(id),
 			queryFn: async ({ signal }: { signal: AbortSignal }): Promise<WatchProgress | null> => {
 				const state = unwrap(
-					await api.GET('/api/v0/progress/{video_id}', {
+					await api.GET('/api/v1/progress/{video_id}', {
 						params: { path: { video_id: id } },
 						signal
 					})
@@ -77,7 +77,7 @@ export function createVideoProgressQuery(videoId: () => string | null) {
 
 async function fetchBatch(ids: string[], signal: AbortSignal): Promise<Record<string, number>> {
 	const list = unwrap(
-		await api.GET('/api/v0/progress', { params: { query: { ids: ids.join(',') } }, signal })
+		await api.GET('/api/v1/progress', { params: { query: { ids: ids.join(',') } }, signal })
 	);
 	return Object.fromEntries(list.map((p) => [p.video_id, progressRatio(toProgress(p))]));
 }
@@ -119,7 +119,7 @@ async function fetchHistoryPage(
 	signal: AbortSignal
 ): Promise<HistoryPage> {
 	const page = unwrap(
-		await api.GET('/api/v0/history', {
+		await api.GET('/api/v1/history', {
 			params: { query: { limit: HISTORY_PAGE_SIZE, continuation, q: q || undefined } },
 			signal
 		})
@@ -154,7 +154,7 @@ export function createContinueWatchingQuery() {
 		queryKey: historyKeys.continue,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
 			unwrap(
-				await api.GET('/api/v0/history/continue', {
+				await api.GET('/api/v1/history/continue', {
 					params: { query: { limit: CONTINUE_LIMIT } },
 					signal
 				})
@@ -168,7 +168,7 @@ export function createHistorySettingsQuery() {
 	return createQuery(() => ({
 		queryKey: historyKeys.settings,
 		queryFn: async ({ signal }: { signal: AbortSignal }): Promise<HistorySettings> =>
-			unwrap(await api.GET('/api/v0/history/settings', { signal })),
+			unwrap(await api.GET('/api/v1/history/settings', { signal })),
 		enabled: session.user !== null,
 		staleTime: 5 * 60_000
 	}));
@@ -184,9 +184,9 @@ function sendReport(videoId: string, report: ProgressReport) {
 	// The page may be going away; a beacon still gets through. Plain text needs no preflight.
 	if (report.reason === 'unload' && typeof navigator.sendBeacon === 'function') {
 		const blob = new Blob([JSON.stringify(body)], { type: 'text/plain' });
-		if (navigator.sendBeacon('/api/v0/progress', blob)) return;
+		if (navigator.sendBeacon('/api/v1/progress', blob)) return;
 	}
-	void api.POST('/api/v0/progress', { body }).catch(() => undefined);
+	void api.POST('/api/v1/progress', { body }).catch(() => undefined);
 }
 
 /** The loaded video's card details, kept with anonymous progress for the home page. */
@@ -260,7 +260,7 @@ export function createRemoveFromHistoryMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (videoId: string) => {
-			const { response, error } = await api.DELETE('/api/v0/history/{video_id}', {
+			const { response, error } = await api.DELETE('/api/v1/history/{video_id}', {
 				params: { path: { video_id: videoId } }
 			});
 			if (!response.ok) unwrap({ error, response });
@@ -298,7 +298,7 @@ export async function setWatched(
 	try {
 		if (watched) {
 			const progress = unwrap(
-				await api.PUT('/api/v0/history/{video_id}', {
+				await api.PUT('/api/v1/history/{video_id}', {
 					params: { path },
 					body: { duration_seconds: video.durationSeconds || undefined }
 				})
@@ -308,7 +308,7 @@ export async function setWatched(
 				data === undefined ? data : withoutCachedVideo(data, video.id)
 			);
 		} else {
-			const { response, error } = await api.DELETE('/api/v0/history/{video_id}', {
+			const { response, error } = await api.DELETE('/api/v1/history/{video_id}', {
 				params: { path }
 			});
 			if (!response.ok) unwrap({ error, response });
@@ -325,7 +325,7 @@ export function createDismissContinueMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (videoId: string) => {
-			const { response, error } = await api.DELETE('/api/v0/history/continue/{video_id}', {
+			const { response, error } = await api.DELETE('/api/v1/history/continue/{video_id}', {
 				params: { path: { video_id: videoId } }
 			});
 			if (!response.ok) unwrap({ error, response });
@@ -350,7 +350,7 @@ export function createClearHistoryMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async () => {
-			const { response, error } = await api.DELETE('/api/v0/history');
+			const { response, error } = await api.DELETE('/api/v1/history');
 			if (!response.ok) unwrap({ error, response });
 		},
 		onSuccess: () => {
@@ -371,7 +371,7 @@ function createHistorySettingsMutation<T>(
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (value: T) =>
-			unwrap(await api.PUT('/api/v0/history/settings', { body: body(value) })),
+			unwrap(await api.PUT('/api/v1/history/settings', { body: body(value) })),
 		onMutate: async (value: T) => {
 			await client.cancelQueries({ queryKey: historyKeys.settings });
 			const previous = client.getQueryData<HistorySettings>(historyKeys.settings);

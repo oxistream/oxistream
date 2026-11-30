@@ -13,8 +13,8 @@ const json = (route: Route, status: number, body: unknown) =>
 	route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
 async function mockApi(page: Page, signedIn: boolean) {
-	await page.route('**/api/v0/**', (route) => json(route, 404, { code: 'not_found', message: '' }));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, 404, { code: 'not_found', message: '' }));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, 200, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -27,7 +27,7 @@ async function mockApi(page: Page, signedIn: boolean) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn
 			? json(route, 200, account)
 			: json(route, 401, { code: 'unauthorized', message: 'sign in required' })
@@ -39,7 +39,7 @@ const csv = 'Channel Id,Channel Url,Channel Title\nUCsXVk37bltHxD1rDPwtNM8Q,,Kur
 test('imports a file and shows the counts', async ({ page }) => {
 	await mockApi(page, true);
 	let sent: { body: string | null; type: string | undefined } | undefined;
-	await page.route('**/api/v0/subscriptions/import', async (route) => {
+	await page.route('**/api/v1/subscriptions/import', async (route) => {
 		const request = route.request();
 		sent = { body: request.postData(), type: request.headers()['content-type'] };
 		await json(route, 200, {
@@ -68,13 +68,13 @@ test('imports a file and shows the counts', async ({ page }) => {
 
 	await expect(page.getByRole('link', { name: 'Download: NewPipe JSON' })).toHaveAttribute(
 		'href',
-		'/api/v0/subscriptions/export?format=newpipe'
+		'/api/v1/subscriptions/export?format=newpipe'
 	);
 });
 
 test('explains rejected files', async ({ page }) => {
 	await mockApi(page, true);
-	await page.route('**/api/v0/subscriptions/import', (route) =>
+	await page.route('**/api/v1/subscriptions/import', (route) =>
 		json(route, 400, { code: 'bad_request', message: 'unrecognized file format' })
 	);
 	await page.goto('/subscriptions/import-export');

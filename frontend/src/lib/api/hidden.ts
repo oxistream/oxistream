@@ -11,8 +11,8 @@ const HIDDEN_FROM = [subscriptionKeys.feed, ['trending'], historyKeys.continue] 
 async function send(videoId: string, hide: boolean) {
 	const params = { params: { path: { video_id: videoId } } };
 	const { response, error } = hide
-		? await api.PUT('/api/v0/hidden-videos/{video_id}', params)
-		: await api.DELETE('/api/v0/hidden-videos/{video_id}', params);
+		? await api.PUT('/api/v1/hidden-videos/{video_id}', params)
+		: await api.DELETE('/api/v1/hidden-videos/{video_id}', params);
 	if (!response.ok) unwrap({ error, response });
 }
 

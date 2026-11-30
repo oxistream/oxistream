@@ -49,7 +49,7 @@ export async function importSubscriptions(file: Blob): Promise<ImportOutcome> {
 		return { ok: false, status: 413, message: importErrorMessage(413) };
 	}
 	try {
-		const { data, response } = await api.POST('/api/v0/subscriptions/import', {
+		const { data, response } = await api.POST('/api/v1/subscriptions/import', {
 			body: file as unknown as string,
 			bodySerializer: (body) => body,
 			headers: { 'Content-Type': 'application/octet-stream' }
@@ -62,5 +62,5 @@ export async function importSubscriptions(file: Blob): Promise<ImportOutcome> {
 }
 
 export function exportHref(format: ExportFormat): string {
-	return `/api/v0/subscriptions/export?format=${format}`;
+	return `/api/v1/subscriptions/export?format=${format}`;
 }

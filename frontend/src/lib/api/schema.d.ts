@@ -4,7 +4,7 @@
  */
 
 export interface paths {
-    "/api/v0/account": {
+    "/api/v1/account": {
         parameters: {
             query?: never;
             header?: never;
@@ -26,7 +26,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/account/password": {
+    "/api/v1/account/password": {
         parameters: {
             query?: never;
             header?: never;
@@ -46,7 +46,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/admin/status": {
+    "/api/v1/admin/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -67,7 +67,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/admin/users": {
+    "/api/v1/admin/users": {
         parameters: {
             query?: never;
             header?: never;
@@ -87,7 +87,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/admin/users/{id}": {
+    "/api/v1/admin/users/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -114,7 +114,7 @@ export interface paths {
         patch: operations["update_user"];
         trace?: never;
     };
-    "/api/v0/auth/login": {
+    "/api/v1/auth/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -131,7 +131,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/logout": {
+    "/api/v1/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -151,7 +151,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/me": {
+    "/api/v1/auth/me": {
         parameters: {
             query?: never;
             header?: never;
@@ -168,7 +168,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/oidc/backchannel-logout": {
+    "/api/v1/auth/oidc/backchannel-logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -182,7 +182,7 @@ export interface paths {
          * @description Back-channel logout: the provider ends sessions server to server.
          *
          *     Signs out the sessions with the token's `sid`, or all sessions of its `sub`. Configure
-         *     `{PUBLIC_URL}/api/v0/auth/oidc/backchannel-logout` as the client's back-channel logout URL.
+         *     `{PUBLIC_URL}/api/v1/auth/oidc/backchannel-logout` as the client's back-channel logout URL.
          *     Needs no `Origin` header or session.
          */
         post: operations["backchannel_logout"];
@@ -192,7 +192,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/oidc/callback": {
+    "/api/v1/auth/oidc/callback": {
         parameters: {
             query?: never;
             header?: never;
@@ -217,7 +217,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/oidc/login": {
+    "/api/v1/auth/oidc/login": {
         parameters: {
             query?: never;
             header?: never;
@@ -240,7 +240,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/auth/register": {
+    "/api/v1/auth/register": {
         parameters: {
             query?: never;
             header?: never;
@@ -261,7 +261,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/blocks": {
+    "/api/v1/blocks": {
         parameters: {
             query?: never;
             header?: never;
@@ -281,7 +281,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/blocks/{channel_id}": {
+    "/api/v1/blocks/{channel_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -306,7 +306,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}": {
+    "/api/v1/channels/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -326,7 +326,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}/live": {
+    "/api/v1/channels/{id}/live": {
         parameters: {
             query?: never;
             header?: never;
@@ -346,7 +346,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}/playlists": {
+    "/api/v1/channels/{id}/playlists": {
         parameters: {
             query?: never;
             header?: never;
@@ -366,7 +366,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}/search": {
+    "/api/v1/channels/{id}/search": {
         parameters: {
             query?: never;
             header?: never;
@@ -386,7 +386,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}/shorts": {
+    "/api/v1/channels/{id}/shorts": {
         parameters: {
             query?: never;
             header?: never;
@@ -406,7 +406,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/channels/{id}/videos": {
+    "/api/v1/channels/{id}/videos": {
         parameters: {
             query?: never;
             header?: never;
@@ -426,7 +426,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/feed": {
+    "/api/v1/feed": {
         parameters: {
             query?: never;
             header?: never;
@@ -446,7 +446,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/feed/atom/{token}": {
+    "/api/v1/feed/atom/{token}": {
         parameters: {
             query?: never;
             header?: never;
@@ -467,7 +467,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/hidden-videos/{video_id}": {
+    "/api/v1/hidden-videos/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -492,7 +492,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/history": {
+    "/api/v1/history": {
         parameters: {
             query?: never;
             header?: never;
@@ -516,7 +516,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/history/continue": {
+    "/api/v1/history/continue": {
         parameters: {
             query?: never;
             header?: never;
@@ -537,7 +537,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/history/continue/{video_id}": {
+    "/api/v1/history/continue/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -558,7 +558,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/history/settings": {
+    "/api/v1/history/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -582,7 +582,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/history/{video_id}": {
+    "/api/v1/history/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -607,7 +607,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/instance": {
+    "/api/v1/instance": {
         parameters: {
             query?: never;
             header?: never;
@@ -627,7 +627,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/likes": {
+    "/api/v1/likes": {
         parameters: {
             query?: never;
             header?: never;
@@ -647,7 +647,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/likes/{video_id}": {
+    "/api/v1/likes/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -675,7 +675,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlist-follows": {
+    "/api/v1/playlist-follows": {
         parameters: {
             query?: never;
             header?: never;
@@ -695,7 +695,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlist-follows/{playlist_id}": {
+    "/api/v1/playlist-follows/{playlist_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -724,7 +724,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlist-follows/{playlist_id}/seen": {
+    "/api/v1/playlist-follows/{playlist_id}/seen": {
         parameters: {
             query?: never;
             header?: never;
@@ -744,7 +744,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlists": {
+    "/api/v1/playlists": {
         parameters: {
             query?: never;
             header?: never;
@@ -765,7 +765,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlists/import": {
+    "/api/v1/playlists/import": {
         parameters: {
             query?: never;
             header?: never;
@@ -787,7 +787,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlists/{id}": {
+    "/api/v1/playlists/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -813,7 +813,7 @@ export interface paths {
         patch: operations["update_playlist"];
         trace?: never;
     };
-    "/api/v0/playlists/{id}/items/{video_id}": {
+    "/api/v1/playlists/{id}/items/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -837,7 +837,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlists/{id}/items/{video_id}/position": {
+    "/api/v1/playlists/{id}/items/{video_id}/position": {
         parameters: {
             query?: never;
             header?: never;
@@ -857,7 +857,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/playlists/{id}/last-played": {
+    "/api/v1/playlists/{id}/last-played": {
         parameters: {
             query?: never;
             header?: never;
@@ -877,7 +877,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/progress": {
+    "/api/v1/progress": {
         parameters: {
             query?: never;
             header?: never;
@@ -904,7 +904,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/progress/{video_id}": {
+    "/api/v1/progress/{video_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -924,7 +924,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/queue": {
+    "/api/v1/queue": {
         parameters: {
             query?: never;
             header?: never;
@@ -948,7 +948,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/queue/entries": {
+    "/api/v1/queue/entries": {
         parameters: {
             query?: never;
             header?: never;
@@ -968,7 +968,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/queue/entries/{key}": {
+    "/api/v1/queue/entries/{key}": {
         parameters: {
             query?: never;
             header?: never;
@@ -988,7 +988,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/queue/entries/{key}/position": {
+    "/api/v1/queue/entries/{key}/position": {
         parameters: {
             query?: never;
             header?: never;
@@ -1008,7 +1008,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/resolve": {
+    "/api/v1/resolve": {
         parameters: {
             query?: never;
             header?: never;
@@ -1028,7 +1028,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/rooms": {
+    "/api/v1/rooms": {
         parameters: {
             query?: never;
             header?: never;
@@ -1043,7 +1043,7 @@ export interface paths {
         put?: never;
         /**
          * Create room
-         * @description Opens a room. Anyone with its link can join through the WebSocket at `/api/v0/rooms/{id}/ws`,
+         * @description Opens a room. Anyone with its link can join through the WebSocket at `/api/v1/rooms/{id}/ws`,
          *     speaking `RoomClientMessage` and `RoomServerMessage`. Rooms expire a day after the last
          *     participant left.
          */
@@ -1054,7 +1054,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/rooms/{id}": {
+    "/api/v1/rooms/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1078,7 +1078,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/rooms/{id}/guest": {
+    "/api/v1/rooms/{id}/guest": {
         parameters: {
             query?: never;
             header?: never;
@@ -1104,7 +1104,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/search": {
+    "/api/v1/search": {
         parameters: {
             query?: never;
             header?: never;
@@ -1124,7 +1124,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/search/suggestions": {
+    "/api/v1/search/suggestions": {
         parameters: {
             query?: never;
             header?: never;
@@ -1144,7 +1144,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/settings": {
+    "/api/v1/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -1168,7 +1168,7 @@ export interface paths {
         patch: operations["update_settings"];
         trace?: never;
     };
-    "/api/v0/settings/feed-token": {
+    "/api/v1/settings/feed-token": {
         parameters: {
             query?: never;
             header?: never;
@@ -1193,7 +1193,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/settings/sponsorblock": {
+    "/api/v1/settings/sponsorblock": {
         parameters: {
             query?: never;
             header?: never;
@@ -1217,7 +1217,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/shorts/discover": {
+    "/api/v1/shorts/discover": {
         parameters: {
             query?: never;
             header?: never;
@@ -1241,7 +1241,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/shorts/{id}": {
+    "/api/v1/shorts/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1261,7 +1261,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscription-groups": {
+    "/api/v1/subscription-groups": {
         parameters: {
             query?: never;
             header?: never;
@@ -1285,7 +1285,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscription-groups/{id}": {
+    "/api/v1/subscription-groups/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1309,7 +1309,7 @@ export interface paths {
         patch: operations["update_group"];
         trace?: never;
     };
-    "/api/v0/subscription-groups/{id}/channels/{channel_id}": {
+    "/api/v1/subscription-groups/{id}/channels/{channel_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1333,7 +1333,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscription-groups/{id}/position": {
+    "/api/v1/subscription-groups/{id}/position": {
         parameters: {
             query?: never;
             header?: never;
@@ -1350,7 +1350,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscriptions": {
+    "/api/v1/subscriptions": {
         parameters: {
             query?: never;
             header?: never;
@@ -1370,7 +1370,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscriptions/export": {
+    "/api/v1/subscriptions/export": {
         parameters: {
             query?: never;
             header?: never;
@@ -1390,7 +1390,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscriptions/import": {
+    "/api/v1/subscriptions/import": {
         parameters: {
             query?: never;
             header?: never;
@@ -1413,7 +1413,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscriptions/{channel_id}": {
+    "/api/v1/subscriptions/{channel_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1441,7 +1441,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/subscriptions/{channel_id}/visit": {
+    "/api/v1/subscriptions/{channel_id}/visit": {
         parameters: {
             query?: never;
             header?: never;
@@ -1462,7 +1462,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/trending": {
+    "/api/v1/trending": {
         parameters: {
             query?: never;
             header?: never;
@@ -1482,7 +1482,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/videos/{id}": {
+    "/api/v1/videos/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1502,7 +1502,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/videos/{id}/manifest.mpd": {
+    "/api/v1/videos/{id}/manifest.mpd": {
         parameters: {
             query?: never;
             header?: never;
@@ -1522,7 +1522,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/videos/{id}/segments": {
+    "/api/v1/videos/{id}/segments": {
         parameters: {
             query?: never;
             header?: never;
@@ -1542,7 +1542,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/videos/{id}/storyboard.vtt": {
+    "/api/v1/videos/{id}/storyboard.vtt": {
         parameters: {
             query?: never;
             header?: never;
@@ -1562,7 +1562,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/youtube/playlists/{id}": {
+    "/api/v1/youtube/playlists/{id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1582,7 +1582,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v0/youtube/playlists/{id}/videos": {
+    "/api/v1/youtube/playlists/{id}/videos": {
         parameters: {
             query?: never;
             header?: never;
@@ -1710,7 +1710,7 @@ export interface components {
         AuthCapabilities: {
             /** @description Local accounts with username and password. */
             local_enabled: boolean;
-            /** @description Single sign-on via `OpenID` Connect, started at `/api/v0/auth/oidc/login`. */
+            /** @description Single sign-on via `OpenID` Connect, started at `/api/v1/auth/oidc/login`. */
             oidc_enabled: boolean;
             /** @description Label of the single sign-on button; `null` without single sign-on. */
             oidc_name?: string | null;

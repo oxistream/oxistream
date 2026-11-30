@@ -126,7 +126,7 @@ async fn start(app: &Router, redirect: &str) -> Started {
     let reply = send(
         app,
         Method::GET,
-        &format!("/api/v0/auth/oidc/login?redirect={redirect}"),
+        &format!("/api/v1/auth/oidc/login?redirect={redirect}"),
         &[],
     )
     .await;
@@ -143,7 +143,7 @@ async fn callback(app: &Router, query: &str, pending: Option<&str>) -> Reply {
     send(
         app,
         Method::GET,
-        &format!("/api/v0/auth/oidc/callback?{query}"),
+        &format!("/api/v1/auth/oidc/callback?{query}"),
         &cookies,
     )
     .await
@@ -168,7 +168,7 @@ async fn me(app: &Router, reply: &Reply) -> Value {
     let me = send(
         app,
         Method::GET,
-        "/api/v0/auth/me",
+        "/api/v1/auth/me",
         &[("oxistream_session", &token)],
     )
     .await;
@@ -188,7 +188,7 @@ async fn login_redirects_to_the_provider_with_pkce_state_and_nonce() {
     let reply = send(
         &app,
         Method::GET,
-        "/api/v0/auth/oidc/login?redirect=%2Fwatch%3Fv%3Dx",
+        "/api/v1/auth/oidc/login?redirect=%2Fwatch%3Fv%3Dx",
         &[],
     )
     .await;
@@ -203,7 +203,7 @@ async fn login_redirects_to_the_provider_with_pkce_state_and_nonce() {
     assert_eq!(params["client_id"], CLIENT_ID);
     assert_eq!(
         params["redirect_uri"],
-        "http://tube.test/api/v0/auth/oidc/callback"
+        "http://tube.test/api/v1/auth/oidc/callback"
     );
     assert_eq!(params["scope"], "openid profile email");
     assert_eq!(params["code_challenge_method"], "S256");
@@ -214,7 +214,7 @@ async fn login_redirects_to_the_provider_with_pkce_state_and_nonce() {
         .find(|c| c.starts_with("oxistream_oidc="))
         .unwrap();
     assert!(cookie.contains("HttpOnly"), "{cookie}");
-    assert!(cookie.contains("Path=/api/v0/auth/oidc"), "{cookie}");
+    assert!(cookie.contains("Path=/api/v1/auth/oidc"), "{cookie}");
     assert!(cookie.contains("Max-Age=600"), "{cookie}");
 }
 
@@ -231,7 +231,7 @@ async fn sign_in_fails_cleanly_without_discovery_or_configuration() {
     let reply = send(
         &undiscovered,
         Method::GET,
-        "/api/v0/auth/oidc/login?redirect=%2Ffeed",
+        "/api/v1/auth/oidc/login?redirect=%2Ffeed",
         &[],
     )
     .await;
@@ -245,7 +245,7 @@ async fn sign_in_fails_cleanly_without_discovery_or_configuration() {
     assert_eq!(body, "OIDC provider not discovered");
 
     let disabled = common::app_without_db();
-    let reply = send(&disabled, Method::GET, "/api/v0/auth/oidc/login", &[]).await;
+    let reply = send(&disabled, Method::GET, "/api/v1/auth/oidc/login", &[]).await;
     assert_eq!(
         reply.location.as_deref(),
         Some("/login?error=oidc_disabled")
@@ -263,7 +263,7 @@ async fn instance_advertises_single_sign_on() {
     let mut config = oidc_config(&idp);
     config.name = "Authentik".into();
     let app = oxistream_server::app(discovered(common::unreachable_pool(), config).await);
-    let reply = send(&app, Method::GET, "/api/v0/instance", &[]).await;
+    let reply = send(&app, Method::GET, "/api/v1/instance", &[]).await;
     assert_eq!(reply.json["auth"]["oidc_enabled"], true);
     assert_eq!(reply.json["auth"]["oidc_name"], "Authentik");
 }
@@ -323,7 +323,7 @@ async fn login_callback_creates_a_session() {
     let logout = send(
         &app,
         Method::POST,
-        "/api/v0/auth/logout",
+        "/api/v1/auth/logout",
         &[("oxistream_session", &token)],
     )
     .await;
@@ -348,7 +348,7 @@ async fn logout_is_local_without_end_session_endpoint() {
     let logout = send(
         &app,
         Method::POST,
-        "/api/v0/auth/logout",
+        "/api/v1/auth/logout",
         &[("oxistream_session", &token)],
     )
     .await;
@@ -662,7 +662,7 @@ async fn backchannel(app: &Router, token: &str) -> (StatusCode, Option<String>, 
     let response = app
         .clone()
         .oneshot(
-            Request::post("/api/v0/auth/oidc/backchannel-logout")
+            Request::post("/api/v1/auth/oidc/backchannel-logout")
                 .header(header::HOST, "oxistream:8080")
                 .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
                 .body(Body::from(body))
@@ -688,7 +688,7 @@ async fn signed_in(app: &Router, reply: &Reply) -> bool {
     send(
         app,
         Method::GET,
-        "/api/v0/auth/me",
+        "/api/v1/auth/me",
         &[("oxistream_session", &token)],
     )
     .await

@@ -66,7 +66,7 @@ async function fetchSearchPage(
 	signal: AbortSignal
 ): Promise<SearchPage> {
 	const page = unwrap(
-		await api.GET('/api/v0/search', {
+		await api.GET('/api/v1/search', {
 			params: {
 				query: { q, continuation, type: type === 'all' ? undefined : type, ...filters },
 				header: { 'Accept-Language': locale }
@@ -114,7 +114,7 @@ export function createSuggestionsQuery(query: () => string) {
 			queryKey: ['search-suggestions', locale, q] as const,
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/search/suggestions', {
+					await api.GET('/api/v1/search/suggestions', {
 						params: { query: { q }, header: { 'Accept-Language': locale } },
 						signal
 					})
@@ -132,5 +132,5 @@ export async function resolveYouTubeUrl(
 	url: string,
 	signal?: AbortSignal
 ): Promise<ResolvedTarget> {
-	return unwrap(await api.GET('/api/v0/resolve', { params: { query: { url } }, signal }));
+	return unwrap(await api.GET('/api/v1/resolve', { params: { query: { url } }, signal }));
 }

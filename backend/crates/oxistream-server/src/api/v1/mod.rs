@@ -80,7 +80,7 @@ pub struct AuthCapabilities {
     pub registration_enabled: bool,
     /// Anonymous users cannot use the API or proxy.
     pub require_login: bool,
-    /// Single sign-on via `OpenID` Connect, started at `/api/v0/auth/oidc/login`.
+    /// Single sign-on via `OpenID` Connect, started at `/api/v1/auth/oidc/login`.
     pub oidc_enabled: bool,
     /// Label of the single sign-on button; `null` without single sign-on.
     pub oidc_name: Option<String>,

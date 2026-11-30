@@ -14,7 +14,7 @@ export function createFeedTokenQuery() {
 	return createQuery(() => ({
 		queryKey: feedTokenKey,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/settings/feed-token', { signal })),
+			unwrap(await api.GET('/api/v1/settings/feed-token', { signal })),
 		enabled: session.user !== null
 	}));
 }
@@ -23,7 +23,7 @@ export function createFeedTokenQuery() {
 export function createFeedTokenMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
-		mutationFn: async () => unwrap(await api.POST('/api/v0/settings/feed-token')),
+		mutationFn: async () => unwrap(await api.POST('/api/v1/settings/feed-token')),
 		onSuccess: (created: CreatedFeedToken) =>
 			client.setQueryData<FeedTokenStatus>(feedTokenKey, { created_at: created.created_at })
 	}));
@@ -33,7 +33,7 @@ export function createDeleteFeedTokenMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async () => {
-			const { response, error } = await api.DELETE('/api/v0/settings/feed-token');
+			const { response, error } = await api.DELETE('/api/v1/settings/feed-token');
 			if (!response.ok) unwrap({ error, response });
 		},
 		onSuccess: () => client.setQueryData<FeedTokenStatus>(feedTokenKey, { created_at: null })

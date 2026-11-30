@@ -141,7 +141,7 @@ async fn list_rooms(
 
 /// Create room
 ///
-/// Opens a room. Anyone with its link can join through the WebSocket at `/api/v0/rooms/{id}/ws`,
+/// Opens a room. Anyone with its link can join through the WebSocket at `/api/v1/rooms/{id}/ws`,
 /// speaking `RoomClientMessage` and `RoomServerMessage`. Rooms expire a day after the last
 /// participant left.
 #[utoipa::path(

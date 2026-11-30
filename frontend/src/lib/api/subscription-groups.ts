@@ -20,7 +20,7 @@ export function createSubscriptionGroupsQuery() {
 	return createQuery(() => ({
 		queryKey: groupKeys.list,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/subscription-groups', { signal })).map(toSubscriptionGroup),
+			unwrap(await api.GET('/api/v1/subscription-groups', { signal })).map(toSubscriptionGroup),
 		enabled: session.user !== null,
 		staleTime: 60_000
 	}));
@@ -58,7 +58,7 @@ export function createCreateGroupMutation() {
 		mutationFn: async ({ name, channelIds }: { name: string; channelIds?: string[] }) =>
 			toSubscriptionGroup(
 				unwrap(
-					await api.POST('/api/v0/subscription-groups', {
+					await api.POST('/api/v1/subscription-groups', {
 						body: { name, channel_ids: channelIds ?? [] }
 					})
 				)
@@ -80,7 +80,7 @@ export function createUpdateGroupMutation() {
 		mutationFn: async ({ id, fields }: GroupUpdate) =>
 			toSubscriptionGroup(
 				unwrap(
-					await api.PATCH('/api/v0/subscription-groups/{id}', {
+					await api.PATCH('/api/v1/subscription-groups/{id}', {
 						params: { path: { id } },
 						body: { name: fields.name, show_on_home: fields.showOnHome }
 					})
@@ -98,7 +98,7 @@ export function createDeleteGroupMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (id: string) =>
-			ok(await api.DELETE('/api/v0/subscription-groups/{id}', { params: { path: { id } } })),
+			ok(await api.DELETE('/api/v1/subscription-groups/{id}', { params: { path: { id } } })),
 		onMutate: (id: string) => optimistic(client, (groups) => groups.filter((g) => g.id !== id)),
 		onError: (_error: Error, _id: string, snapshot?: Snapshot) => rollback(client, snapshot),
 		onSettled: () => settle(client, false)
@@ -112,7 +112,7 @@ export function createMoveGroupMutation() {
 	return createMutation(() => ({
 		mutationFn: async ({ id, index }: GroupMove) =>
 			ok(
-				await api.PUT('/api/v0/subscription-groups/{id}/position', {
+				await api.PUT('/api/v1/subscription-groups/{id}/position', {
 					params: { path: { id } },
 					body: { index }
 				})
@@ -132,7 +132,7 @@ export function createGroupMembershipMutation() {
 	return createMutation(() => ({
 		mutationFn: async ({ groupId, channelId, member }: MembershipChange) => {
 			const params = { params: { path: { id: groupId, channel_id: channelId } } };
-			const path = '/api/v0/subscription-groups/{id}/channels/{channel_id}';
+			const path = '/api/v1/subscription-groups/{id}/channels/{channel_id}';
 			ok(member ? await api.PUT(path, params) : await api.DELETE(path, params));
 		},
 		onMutate: ({ groupId, channelId, member }: MembershipChange) =>

@@ -1,6 +1,6 @@
 # Architecture
 
-Oxistream is one binary. A Rust server (axum) serves an embedded SvelteKit SPA, a JSON API under `/api/v0`, and a media proxy under `/proxy`. All state lives in PostgreSQL, so replicas are interchangeable.
+Oxistream is one binary. A Rust server (axum) serves an embedded SvelteKit SPA, a JSON API under `/api/v1`, and a media proxy under `/proxy`. All state lives in PostgreSQL, so replicas are interchangeable.
 
 ```mermaid
 flowchart LR
@@ -56,13 +56,13 @@ The router stacks these layers, outermost first:
 
 ## DASH manifests
 
-YouTube provides no MPD for regular videos. `GET /api/v0/videos/{id}/manifest.mpd` builds one from the player response with `oxistream-dash`:
+YouTube provides no MPD for regular videos. `GET /api/v1/videos/{id}/manifest.mpd` builds one from the player response with `oxistream-dash`:
 
 - A static, on-demand MPD with one Period. Each Representation uses `SegmentBase` with the stream's `init_range` and `index_range`. Streams without ranges (OTF) are skipped.
 - One AdaptationSet per mime type and codec, and per audio track.
 - Audio roles come from YouTube's `acont` tag (`main`, `dub`, `description`). Auto-dubs get an extra `<Role schemeIdUri="urn:oxistream:dash:role:2026" value="auto-dub"/>`, so the player never starts with one.
 - Every `BaseURL` is a signed proxy URL.
-- Subtitles are not part of the MPD. The player loads them separately as WebVTT through the proxy. Storyboards come from `GET /api/v0/videos/{id}/storyboard.vtt`.
+- Subtitles are not part of the MPD. The player loads them separately as WebVTT through the proxy. Storyboards come from `GET /api/v1/videos/{id}/storyboard.vtt`.
 
 Manifests are snapshot-tested with insta against fixture data.
 
@@ -109,7 +109,7 @@ The history retention cleanup works the same way: hourly, under its own advisory
 
 ## SponsorBlock
 
-`GET /api/v0/videos/{id}/segments` asks the configured API for `/api/skipSegments/{first 4 hex chars of sha256(id)}`, for all categories and the action types `skip`, `poi` and `full`. It keeps only the requested video.
+`GET /api/v1/videos/{id}/segments` asks the configured API for `/api/skipSegments/{first 4 hex chars of sha256(id)}`, for all categories and the action types `skip`, `poi` and `full`. It keeps only the requested video.
 
 Results are cached per video: 1 h, 15 min when empty, 1 min after errors. Upstream errors yield no segments, never a failed request.
 
@@ -175,4 +175,4 @@ sequenceDiagram
 - `appPlayer.take(owner)` claims the player exclusively, which watch parties use. Pages then cannot load other videos, and `onnext`/`onprevious` replace the queue's next and previous.
 - `appPlayer.next()` plays the up-next queue first, then the playlist it interrupted. `previous()` restarts the video after 3 s, otherwise goes to the playlist or tab history.
 
-The up-next queue (`queue.svelte.ts`) is stored on the server for signed-in users (`/api/v0/queue`) and cached in localStorage. For guests it lives only in localStorage. Tabs share it either way.
+The up-next queue (`queue.svelte.ts`) is stored on the server for signed-in users (`/api/v1/queue`) and cached in localStorage. For guests it lives only in localStorage. Tabs share it either way.

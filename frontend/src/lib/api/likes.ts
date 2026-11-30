@@ -55,7 +55,7 @@ export function createLikeStateQuery(videoId: () => string | null | undefined) {
 			queryKey: likeKeys.state(id),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/likes/{video_id}', {
+					await api.GET('/api/v1/likes/{video_id}', {
 						params: { path: { video_id: id } },
 						signal
 					})
@@ -79,7 +79,7 @@ export function createLikedVideosQuery(enabled: () => boolean = () => true) {
 		}): Promise<LikedPage> =>
 			toLikedPage(
 				unwrap(
-					await api.GET('/api/v0/likes', {
+					await api.GET('/api/v1/likes', {
 						params: { query: { continuation: pageParam, limit: PAGE_SIZE } },
 						signal
 					})
@@ -102,13 +102,13 @@ export function createLikeMutation() {
 			const params = { params: { path: { video_id: videoId } } };
 			if (like) {
 				unwrap(
-					await api.PUT('/api/v0/likes/{video_id}', {
+					await api.PUT('/api/v1/likes/{video_id}', {
 						params: { ...params.params, header: { 'Accept-Language': getLocale() } }
 					})
 				);
 				return;
 			}
-			const { response, error } = await api.DELETE('/api/v0/likes/{video_id}', params);
+			const { response, error } = await api.DELETE('/api/v1/likes/{video_id}', params);
 			if (!response.ok) unwrap({ error, response });
 		},
 		onMutate: async ({ videoId, like }: LikeChange) => {

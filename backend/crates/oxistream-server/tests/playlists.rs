@@ -305,18 +305,18 @@ impl Api {
 async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool);
-    let item = "/api/v0/playlists/pppppppppppppppA/items/vvvvvvvvvv0";
+    let item = "/api/v1/playlists/pppppppppppppppA/items/vvvvvvvvvv0";
     for (method, uri) in [
-        (Method::GET, "/api/v0/playlists"),
-        (Method::POST, "/api/v0/playlists"),
-        (Method::PATCH, "/api/v0/playlists/pppppppppppppppA"),
-        (Method::DELETE, "/api/v0/playlists/pppppppppppppppA"),
+        (Method::GET, "/api/v1/playlists"),
+        (Method::POST, "/api/v1/playlists"),
+        (Method::PATCH, "/api/v1/playlists/pppppppppppppppA"),
+        (Method::DELETE, "/api/v1/playlists/pppppppppppppppA"),
         (Method::PUT, item),
         (Method::DELETE, item),
         (Method::PUT, &format!("{item}/position")),
         (
             Method::PUT,
-            "/api/v0/playlists/pppppppppppppppA/last-played",
+            "/api/v1/playlists/pppppppppppppppA/last-played",
         ),
     ] {
         let (status, json) = api.send(method.clone(), uri, None, None).await;
@@ -339,7 +339,7 @@ async fn api_manages_and_shares_playlists() {
     let (status, json) = api
         .send(
             Method::POST,
-            "/api/v0/playlists",
+            "/api/v1/playlists",
             alice,
             Some(json!({ "title": "  " })),
         )
@@ -350,7 +350,7 @@ async fn api_manages_and_shares_playlists() {
     let (status, created) = api
         .send(
             Method::POST,
-            "/api/v0/playlists",
+            "/api/v1/playlists",
             alice,
             Some(json!({ "title": " Road trips ", "description": "Long drives" })),
         )
@@ -360,7 +360,7 @@ async fn api_manages_and_shares_playlists() {
     assert_eq!(created["visibility"], "private");
     let id = created["id"].as_str().unwrap().to_owned();
     assert_eq!(id.len(), 16);
-    let base = format!("/api/v0/playlists/{id}");
+    let base = format!("/api/v1/playlists/{id}");
 
     for v in &VIDEOS[..3] {
         let (status, json) = api
@@ -422,7 +422,7 @@ async fn api_manages_and_shares_playlists() {
     let (_, list) = api
         .send(
             Method::GET,
-            &format!("/api/v0/playlists?video_id={}", VIDEOS[3]),
+            &format!("/api/v1/playlists?video_id={}", VIDEOS[3]),
             alice,
             None,
         )
@@ -494,24 +494,24 @@ async fn api_rejects_bad_input() {
     let (_, created) = api
         .send(
             Method::POST,
-            "/api/v0/playlists",
+            "/api/v1/playlists",
             token,
             Some(json!({ "title": "x" })),
         )
         .await;
-    let base = format!("/api/v0/playlists/{}", created["id"].as_str().unwrap());
+    let base = format!("/api/v1/playlists/{}", created["id"].as_str().unwrap());
 
     let long = "x".repeat(151);
     for (method, uri, body, expected) in [
         (
             Method::GET,
-            "/api/v0/playlists/PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf".to_owned(),
+            "/api/v1/playlists/PLrAXtmErZgOeiKm4sgNOknGvNjby9efdf".to_owned(),
             None,
             StatusCode::NOT_FOUND,
         ),
         (
             Method::GET,
-            "/api/v0/playlists?video_id=nope".to_owned(),
+            "/api/v1/playlists?video_id=nope".to_owned(),
             None,
             StatusCode::BAD_REQUEST,
         ),

@@ -35,7 +35,7 @@ function channelOptions(id: string, locale: string) {
 		queryKey: ['channel', locale, id] as const,
 		queryFn: async ({ signal }: { signal: AbortSignal }): Promise<ChannelDetails> => {
 			const channel = unwrap(
-				await api.GET('/api/v0/channels/{id}', {
+				await api.GET('/api/v1/channels/{id}', {
 					params: { path: { id }, header: { 'Accept-Language': locale } },
 					signal
 				})
@@ -110,7 +110,7 @@ async function fetchChannelTab(
 		tab === 'videos' && sort === 'latest' && !continuation
 			? details.firstPage
 			: unwrap(
-					await api.GET(`/api/v0/channels/{id}/${apiTabSegment(tab)}`, {
+					await api.GET(`/api/v1/channels/{id}/${apiTabSegment(tab)}`, {
 						params: {
 							path: { id },
 							query: continuation ? { continuation } : { sort },
@@ -170,7 +170,7 @@ export function createChannelPlaylistsQuery(id: () => string | undefined) {
 				signal: AbortSignal;
 			}): Promise<ChannelPlaylistPage> => {
 				const page = unwrap(
-					await api.GET('/api/v0/channels/{id}/playlists', {
+					await api.GET('/api/v1/channels/{id}/playlists', {
 						params: {
 							path: { id: channelId },
 							query: { continuation: pageParam },
@@ -208,7 +208,7 @@ export function createChannelSearchQuery(id: () => string | undefined, query: ()
 			}): Promise<ChannelVideoPage> => {
 				const details = await client.ensureQueryData(channelOptions(channelId, locale));
 				const page = unwrap(
-					await api.GET('/api/v0/channels/{id}/search', {
+					await api.GET('/api/v1/channels/{id}/search', {
 						params: {
 							path: { id: channelId },
 							query: pageParam ? { continuation: pageParam } : { q },
@@ -236,7 +236,7 @@ export function createHandleQuery(handle: () => string) {
 			queryKey: ['channel-handle', value.toLowerCase()] as const,
 			queryFn: async ({ signal }: { signal: AbortSignal }) => {
 				const target = unwrap(
-					await api.GET('/api/v0/resolve', {
+					await api.GET('/api/v1/resolve', {
 						params: { query: { url: `https://www.youtube.com/@${value}` } },
 						signal
 					})

@@ -12,7 +12,7 @@ type Credentials = { username: string; password: string };
 
 export async function login(body: Credentials): Promise<AuthResult> {
 	try {
-		const { data, error, response } = await api.POST('/api/v0/auth/login', { body });
+		const { data, error, response } = await api.POST('/api/v1/auth/login', { body });
 		return data ? { ok: true, account: data } : { ok: false, status: response.status, error };
 	} catch {
 		return { ok: false, status: 0, error: null };
@@ -21,7 +21,7 @@ export async function login(body: Credentials): Promise<AuthResult> {
 
 export async function register(body: Credentials): Promise<AuthResult> {
 	try {
-		const { data, error, response } = await api.POST('/api/v0/auth/register', { body });
+		const { data, error, response } = await api.POST('/api/v1/auth/register', { body });
 		return data ? { ok: true, account: data } : { ok: false, status: response.status, error };
 	} catch {
 		return { ok: false, status: 0, error: null };
@@ -30,7 +30,7 @@ export async function register(body: Credentials): Promise<AuthResult> {
 
 /** Starts single sign-on; a full page navigation, as the provider redirects back to the API. */
 export function oidcLoginHref(target: string): string {
-	return `/api/v0/auth/oidc/login${redirectQuery(target)}`;
+	return `/api/v1/auth/oidc/login${redirectQuery(target)}`;
 }
 
 /** The single sign-on button returning to `target`, if the instance offers it. */

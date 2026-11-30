@@ -445,7 +445,7 @@ impl Api {
 
     async fn feed(&self, query: &str) -> (StatusCode, Vec<String>) {
         let (status, page) = self
-            .send(Method::GET, &format!("/api/v0/feed?{query}"), true, None)
+            .send(Method::GET, &format!("/api/v1/feed?{query}"), true, None)
             .await;
         let ids = page["items"]
             .as_array()
@@ -470,14 +470,14 @@ async fn api_manages_groups_and_filters_feed() {
     let api = Api::new(&db.pool, &alice).await;
 
     let (status, _) = api
-        .send(Method::GET, "/api/v0/subscription-groups", false, None)
+        .send(Method::GET, "/api/v1/subscription-groups", false, None)
         .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 
     let (status, tech) = api
         .send(
             Method::POST,
-            "/api/v0/subscription-groups",
+            "/api/v1/subscription-groups",
             true,
             Some(json!({ "name": "  Tech  ", "channel_ids": [CHANNEL_B] })),
         )
@@ -496,7 +496,7 @@ async fn api_manages_groups_and_filters_feed() {
         let (status, json) = api
             .send(
                 Method::POST,
-                "/api/v0/subscription-groups",
+                "/api/v1/subscription-groups",
                 true,
                 Some(body),
             )
@@ -507,7 +507,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, _) = api
         .send(
             Method::POST,
-            "/api/v0/subscription-groups",
+            "/api/v1/subscription-groups",
             true,
             Some(json!({ "name": "Bad", "channel_ids": ["nope"] })),
         )
@@ -517,7 +517,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, json) = api
         .send(
             Method::PUT,
-            &format!("/api/v0/subscription-groups/{id}/channels/{CHANNEL_C}"),
+            &format!("/api/v1/subscription-groups/{id}/channels/{CHANNEL_C}"),
             true,
             None,
         )
@@ -541,7 +541,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, _) = api
         .send(
             Method::DELETE,
-            &format!("/api/v0/subscription-groups/{id}/channels/{CHANNEL_C}"),
+            &format!("/api/v1/subscription-groups/{id}/channels/{CHANNEL_C}"),
             true,
             None,
         )
@@ -552,7 +552,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, news) = api
         .send(
             Method::POST,
-            "/api/v0/subscription-groups",
+            "/api/v1/subscription-groups",
             true,
             Some(json!({ "name": "News", "show_on_home": true })),
         )
@@ -562,7 +562,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, _) = api
         .send(
             Method::PUT,
-            &format!("/api/v0/subscription-groups/{news_id}/position"),
+            &format!("/api/v1/subscription-groups/{news_id}/position"),
             true,
             Some(json!({ "index": 0 })),
         )
@@ -571,7 +571,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, renamed) = api
         .send(
             Method::PATCH,
-            &format!("/api/v0/subscription-groups/{id}"),
+            &format!("/api/v1/subscription-groups/{id}"),
             true,
             Some(json!({ "name": "Gadgets", "show_on_home": true })),
         )
@@ -580,7 +580,7 @@ async fn api_manages_groups_and_filters_feed() {
     assert_eq!(renamed["name"], "Gadgets");
     assert_eq!(renamed["show_on_home"], true);
     let (_, list) = api
-        .send(Method::GET, "/api/v0/subscription-groups", true, None)
+        .send(Method::GET, "/api/v1/subscription-groups", true, None)
         .await;
     let listed: Vec<_> = list
         .as_array()
@@ -594,13 +594,13 @@ async fn api_manages_groups_and_filters_feed() {
     let bob = subscribed_user(&db.pool).await;
     let bob_api = Api::new(&db.pool, &bob).await;
     for (method, uri) in [
-        (Method::GET, format!("/api/v0/feed?group={id}")),
-        (Method::GET, "/api/v0/feed?group=nope".to_owned()),
-        (Method::PATCH, format!("/api/v0/subscription-groups/{id}")),
-        (Method::DELETE, format!("/api/v0/subscription-groups/{id}")),
+        (Method::GET, format!("/api/v1/feed?group={id}")),
+        (Method::GET, "/api/v1/feed?group=nope".to_owned()),
+        (Method::PATCH, format!("/api/v1/subscription-groups/{id}")),
+        (Method::DELETE, format!("/api/v1/subscription-groups/{id}")),
         (
             Method::PUT,
-            format!("/api/v0/subscription-groups/{id}/channels/{CHANNEL_A}"),
+            format!("/api/v1/subscription-groups/{id}/channels/{CHANNEL_A}"),
         ),
     ] {
         let (status, json) = bob_api
@@ -611,7 +611,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, _) = api
         .send(
             Method::PUT,
-            &format!("/api/v0/subscription-groups/{id}/channels/nope"),
+            &format!("/api/v1/subscription-groups/{id}/channels/nope"),
             true,
             None,
         )
@@ -621,7 +621,7 @@ async fn api_manages_groups_and_filters_feed() {
     let (status, _) = api
         .send(
             Method::DELETE,
-            &format!("/api/v0/subscription-groups/{id}"),
+            &format!("/api/v1/subscription-groups/{id}"),
             true,
             None,
         )

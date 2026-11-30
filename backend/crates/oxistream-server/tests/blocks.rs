@@ -219,9 +219,9 @@ impl Api {
 async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool);
-    let block = format!("/api/v0/blocks/{ALPHA}");
+    let block = format!("/api/v1/blocks/{ALPHA}");
     for (method, uri) in [
-        (Method::GET, "/api/v0/blocks"),
+        (Method::GET, "/api/v1/blocks"),
         (Method::PUT, block.as_str()),
         (Method::DELETE, block.as_str()),
     ] {
@@ -239,7 +239,7 @@ async fn api_lists_and_unblocks() {
     let (alice, token) = Api::session(&db.pool).await;
     let token = Some(token.as_str());
 
-    let (status, json) = api.send(Method::GET, "/api/v0/blocks", token).await;
+    let (status, json) = api.send(Method::GET, "/api/v1/blocks", token).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(json, Value::Array(Vec::new()));
 
@@ -248,14 +248,14 @@ async fn api_lists_and_unblocks() {
         .unwrap();
     // Known blocks are answered from the database, without asking YouTube.
     let (status, json) = api
-        .send(Method::PUT, &format!("/api/v0/blocks/{ALPHA}"), token)
+        .send(Method::PUT, &format!("/api/v1/blocks/{ALPHA}"), token)
         .await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert_eq!(json["id"], ALPHA);
     assert_eq!(json["name"], "Alpha");
     assert!(json["blocked_at"].is_string());
 
-    let (status, json) = api.send(Method::GET, "/api/v0/blocks", token).await;
+    let (status, json) = api.send(Method::GET, "/api/v1/blocks", token).await;
     assert_eq!(status, StatusCode::OK);
     let items = json.as_array().unwrap();
     assert_eq!(items.len(), 1);
@@ -263,17 +263,17 @@ async fn api_lists_and_unblocks() {
     assert!(avatar.starts_with("/proxy/image/"), "{avatar}");
 
     let (status, _) = api
-        .send(Method::DELETE, &format!("/api/v0/blocks/{ALPHA}"), token)
+        .send(Method::DELETE, &format!("/api/v1/blocks/{ALPHA}"), token)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     let (status, _) = api
-        .send(Method::DELETE, &format!("/api/v0/blocks/{ALPHA}"), token)
+        .send(Method::DELETE, &format!("/api/v1/blocks/{ALPHA}"), token)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT, "unblocking twice succeeds");
     assert_eq!(repo.list(alice.id).await.unwrap().len(), 0);
 
     let (status, _) = api
-        .send(Method::PUT, "/api/v0/blocks/not-a-channel", token)
+        .send(Method::PUT, "/api/v1/blocks/not-a-channel", token)
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
@@ -293,7 +293,7 @@ async fn api_hides_blocked_channel_tabs() {
         let (status, json) = api
             .send(
                 Method::GET,
-                &format!("/api/v0/channels/{ALPHA}/{tab}"),
+                &format!("/api/v1/channels/{ALPHA}/{tab}"),
                 Some(&token),
             )
             .await;

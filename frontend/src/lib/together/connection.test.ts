@@ -60,8 +60,8 @@ afterEach(() => {
 describe('socketUrl', () => {
 	it('follows the page scheme', () => {
 		const http = { protocol: 'http:', host: 'localhost:5173' } as Location;
-		expect(socketUrl('a b', http)).toBe('ws://localhost:5173/api/v0/rooms/a%20b/ws');
-		expect(socketUrl('x')).toBe('wss://tube.example/api/v0/rooms/x/ws');
+		expect(socketUrl('a b', http)).toBe('ws://localhost:5173/api/v1/rooms/a%20b/ws');
+		expect(socketUrl('x')).toBe('wss://tube.example/api/v1/rooms/x/ws');
 	});
 });
 

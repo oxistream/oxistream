@@ -75,8 +75,8 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 	const find = (id: string) => state.playlists.find((p) => p.id === id);
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -89,15 +89,15 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/subscriptions/*', (route) => json(route, { subscribed: false }));
-	await page.route('**/api/v0/playlist-follows', (route) => json(route, []));
-	await page.route('**/api/v0/videos/*/manifest.mpd', (route) =>
+	await page.route('**/api/v1/subscriptions/*', (route) => json(route, { subscribed: false }));
+	await page.route('**/api/v1/playlist-follows', (route) => json(route, []));
+	await page.route('**/api/v1/videos/*/manifest.mpd', (route) =>
 		route.fulfill({ status: 200, contentType: 'application/dash+xml', body: MPD })
 	);
-	await page.route(/\/api\/v0\/videos\/[^/]+$/, (route) => {
+	await page.route(/\/api\/v1\/videos\/[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		const index = Math.max(0, VIDEOS.indexOf(id));
 		return json(route, {
@@ -110,7 +110,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 			related: []
 		});
 	});
-	await page.route(/\/api\/v0\/playlists(\?.*)?$/, async (route) => {
+	await page.route(/\/api\/v1\/playlists(\?.*)?$/, async (route) => {
 		const request = route.request();
 		if (request.method() === 'POST') {
 			const body = request.postDataJSON() as Partial<MockPlaylist>;
@@ -132,7 +132,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 			state.playlists.map((p) => toDto(p, videoId))
 		);
 	});
-	await page.route(/\/api\/v0\/playlists\/[^/]+$/, async (route) => {
+	await page.route(/\/api\/v1\/playlists\/[^/]+$/, async (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		const playlist = find(id);
@@ -156,7 +156,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 			items: playlist.items.map((video) => ({ video, added_at: '2026-11-21T10:00:00Z' }))
 		});
 	});
-	await page.route(/\/api\/v0\/playlists\/[^/]+\/items\/[^/]+(\/position)?$/, async (route) => {
+	await page.route(/\/api\/v1\/playlists\/[^/]+\/items\/[^/]+(\/position)?$/, async (route) => {
 		const request = route.request();
 		const [, , , , id, , videoId, position] = new URL(request.url()).pathname.split('/');
 		const playlist = find(id);
@@ -178,7 +178,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; owner?: boolea
 		state.calls.push(`REMOVE ${id} ${videoId}`);
 		return route.fulfill({ status: 204 });
 	});
-	await page.route(/\/api\/v0\/playlists\/[^/]+\/last-played$/, async (route) => {
+	await page.route(/\/api\/v1\/playlists\/[^/]+\/last-played$/, async (route) => {
 		const id = new URL(route.request().url()).pathname.split('/')[4];
 		const playlist = find(id);
 		const { video_id } = route.request().postDataJSON() as { video_id: string };

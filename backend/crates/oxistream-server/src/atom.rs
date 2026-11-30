@@ -221,7 +221,7 @@ mod tests {
         let xml = AtomFeed {
             id: "urn:uuid:0",
             title: "Subscriptions",
-            self_url: "https://tube.example.com/api/v0/feed/atom/t",
+            self_url: "https://tube.example.com/api/v1/feed/atom/t",
             origin: "https://tube.example.com",
             videos: &videos,
             image_url: &image_url,
@@ -254,7 +254,7 @@ mod tests {
         let xml = AtomFeed {
             id: "urn:uuid:0",
             title: "Subscriptions",
-            self_url: "https://tube.example.com/api/v0/feed/atom/t",
+            self_url: "https://tube.example.com/api/v1/feed/atom/t",
             origin: "https://tube.example.com",
             videos: &[],
             image_url: &|url: &str| url.to_owned(),

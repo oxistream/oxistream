@@ -88,7 +88,7 @@ async fn register(app: &Router, username: &str) -> Reply {
     let reply = send(
         app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(json!({ "username": username, "password": PASSWORD })),
         None,
     )
@@ -101,7 +101,7 @@ async fn login(app: &Router, username: &str, password: &str) -> Reply {
     send(
         app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(json!({ "username": username, "password": password })),
         None,
     )
@@ -277,10 +277,10 @@ async fn api_reads_and_patches_settings() {
     let app = app(&db.pool);
     let token = register(&app, &username()).await.token();
 
-    let anonymous = send(&app, Method::GET, "/api/v0/settings", None, None).await;
+    let anonymous = send(&app, Method::GET, "/api/v1/settings", None, None).await;
     assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
 
-    let initial = send(&app, Method::GET, "/api/v0/settings", None, Some(&token)).await;
+    let initial = send(&app, Method::GET, "/api/v1/settings", None, Some(&token)).await;
     assert_eq!(initial.status, StatusCode::OK);
     assert_eq!(
         initial.json,
@@ -298,7 +298,7 @@ async fn api_reads_and_patches_settings() {
     let patched = send(
         &app,
         Method::PATCH,
-        "/api/v0/settings",
+        "/api/v1/settings",
         Some(json!({
             "video_codecs": ["av1", "h264"],
             "max_quality": 1440,
@@ -314,7 +314,7 @@ async fn api_reads_and_patches_settings() {
     let reset = send(
         &app,
         Method::PATCH,
-        "/api/v0/settings",
+        "/api/v1/settings",
         Some(json!({ "max_quality": null, "default_quality": 720, "audio_language": "interface" })),
         Some(&token),
     )
@@ -343,7 +343,7 @@ async fn api_reads_and_patches_settings() {
         let reply = send(
             &app,
             Method::PATCH,
-            "/api/v0/settings",
+            "/api/v1/settings",
             Some(body.clone()),
             Some(&token),
         )
@@ -355,7 +355,7 @@ async fn api_reads_and_patches_settings() {
         let reply = send(
             &app,
             Method::PATCH,
-            "/api/v0/settings",
+            "/api/v1/settings",
             Some(body.clone()),
             Some(&token),
         )
@@ -378,7 +378,7 @@ async fn api_changes_the_password_and_ends_other_sessions() {
     let wrong = send(
         &app,
         Method::POST,
-        "/api/v0/account/password",
+        "/api/v1/account/password",
         Some(json!({ "current_password": "not the password", "new_password": NEW_PASSWORD })),
         Some(&token),
     )
@@ -389,7 +389,7 @@ async fn api_changes_the_password_and_ends_other_sessions() {
     let short = send(
         &app,
         Method::POST,
-        "/api/v0/account/password",
+        "/api/v1/account/password",
         Some(json!({ "current_password": PASSWORD, "new_password": "short" })),
         Some(&token),
     )
@@ -399,16 +399,16 @@ async fn api_changes_the_password_and_ends_other_sessions() {
     let changed = send(
         &app,
         Method::POST,
-        "/api/v0/account/password",
+        "/api/v1/account/password",
         Some(json!({ "current_password": PASSWORD, "new_password": NEW_PASSWORD })),
         Some(&token),
     )
     .await;
     assert_eq!(changed.status, StatusCode::NO_CONTENT, "{}", changed.json);
 
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.status, StatusCode::OK, "the current session stays");
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&other)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&other)).await;
     assert_eq!(me.status, StatusCode::UNAUTHORIZED, "other sessions end");
     assert_eq!(
         login(&app, &name, PASSWORD).await.status,
@@ -445,7 +445,7 @@ async fn api_deletes_accounts() {
         let reply = send(
             &app,
             Method::DELETE,
-            "/api/v0/account",
+            "/api/v1/account",
             Some(body),
             Some(&member),
         )
@@ -457,7 +457,7 @@ async fn api_deletes_accounts() {
     let last_admin = send(
         &app,
         Method::DELETE,
-        "/api/v0/account",
+        "/api/v1/account",
         Some(json!({ "username": admin_name, "password": PASSWORD })),
         Some(&admin),
     )
@@ -468,7 +468,7 @@ async fn api_deletes_accounts() {
     let deleted = send(
         &app,
         Method::DELETE,
-        "/api/v0/account",
+        "/api/v1/account",
         Some(json!({ "username": member_name.to_uppercase(), "password": PASSWORD })),
         Some(&member),
     )
@@ -476,7 +476,7 @@ async fn api_deletes_accounts() {
     assert_eq!(deleted.status, StatusCode::NO_CONTENT, "{}", deleted.json);
     assert!(deleted.set_cookie.unwrap().contains("Max-Age=0"));
     for token in [&member, &second_session] {
-        let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(token)).await;
+        let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(token)).await;
         assert_eq!(me.status, StatusCode::UNAUTHORIZED);
     }
     assert_eq!(
@@ -487,7 +487,7 @@ async fn api_deletes_accounts() {
     let alone = send(
         &app,
         Method::DELETE,
-        "/api/v0/account",
+        "/api/v1/account",
         Some(json!({ "username": admin_name, "password": PASSWORD })),
         Some(&admin),
     )
@@ -530,12 +530,12 @@ async fn api_handles_single_sign_on_accounts() {
         .await
         .unwrap();
 
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.json["has_password"], false);
     let change = send(
         &app,
         Method::POST,
-        "/api/v0/account/password",
+        "/api/v1/account/password",
         Some(json!({ "current_password": "", "new_password": NEW_PASSWORD })),
         Some(&token),
     )
@@ -546,7 +546,7 @@ async fn api_handles_single_sign_on_accounts() {
     let deleted = send(
         &app,
         Method::DELETE,
-        "/api/v0/account",
+        "/api/v1/account",
         Some(json!({ "username": user.username })),
         Some(&token),
     )

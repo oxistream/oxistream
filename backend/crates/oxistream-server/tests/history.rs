@@ -433,7 +433,7 @@ impl Api {
     async fn report(&self, content_type: &str, body: &Value) -> StatusCode {
         self.request(
             Method::POST,
-            "/api/v0/progress",
+            "/api/v1/progress",
             Some((content_type, body.to_string())),
             true,
         )
@@ -456,21 +456,21 @@ fn report(video_id: &str, position: f64, finished: bool) -> Value {
 async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool).await;
-    let entry = format!("/api/v0/history/{VIDEO_A}");
-    let dismiss = format!("/api/v0/history/continue/{VIDEO_A}");
-    let one = format!("/api/v0/progress/{VIDEO_A}");
-    let batch = format!("/api/v0/progress?ids={VIDEO_A}");
+    let entry = format!("/api/v1/history/{VIDEO_A}");
+    let dismiss = format!("/api/v1/history/continue/{VIDEO_A}");
+    let one = format!("/api/v1/progress/{VIDEO_A}");
+    let batch = format!("/api/v1/progress?ids={VIDEO_A}");
     for (method, uri) in [
-        (Method::POST, "/api/v0/progress"),
+        (Method::POST, "/api/v1/progress"),
         (Method::GET, batch.as_str()),
         (Method::GET, one.as_str()),
-        (Method::GET, "/api/v0/history"),
-        (Method::DELETE, "/api/v0/history"),
+        (Method::GET, "/api/v1/history"),
+        (Method::DELETE, "/api/v1/history"),
         (Method::DELETE, entry.as_str()),
-        (Method::GET, "/api/v0/history/continue"),
+        (Method::GET, "/api/v1/history/continue"),
         (Method::DELETE, dismiss.as_str()),
-        (Method::GET, "/api/v0/history/settings"),
-        (Method::PUT, "/api/v0/history/settings"),
+        (Method::GET, "/api/v1/history/settings"),
+        (Method::PUT, "/api/v1/history/settings"),
     ] {
         let (status, json) = api.request(method.clone(), uri, None, false).await;
         assert_eq!(status, StatusCode::UNAUTHORIZED, "{method} {uri}");
@@ -486,7 +486,7 @@ async fn api_records_and_serves_history() {
     cache_video(&db.pool, VIDEO_A).await;
 
     let (_, state) = api
-        .send(Method::GET, &format!("/api/v0/progress/{VIDEO_A}"))
+        .send(Method::GET, &format!("/api/v1/progress/{VIDEO_A}"))
         .await;
     assert!(state["progress"].is_null());
 
@@ -503,7 +503,7 @@ async fn api_records_and_serves_history() {
     );
 
     let (status, state) = api
-        .send(Method::GET, &format!("/api/v0/progress/{VIDEO_A}"))
+        .send(Method::GET, &format!("/api/v1/progress/{VIDEO_A}"))
         .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(state["progress"]["position_seconds"], 30.0);
@@ -512,7 +512,7 @@ async fn api_records_and_serves_history() {
     let (_, batch) = api
         .send(
             Method::GET,
-            &format!("/api/v0/progress?ids={VIDEO_A},{VIDEO_B},{VIDEO_C}"),
+            &format!("/api/v1/progress?ids={VIDEO_A},{VIDEO_B},{VIDEO_C}"),
         )
         .await;
     let mut batch: Vec<_> = batch
@@ -536,7 +536,7 @@ async fn api_records_and_serves_history() {
         "positions are clamped to the duration"
     );
 
-    let (status, page) = api.send(Method::GET, "/api/v0/history?limit=1").await;
+    let (status, page) = api.send(Method::GET, "/api/v1/history?limit=1").await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert_eq!(page["items"][0]["video"]["id"], VIDEO_B);
     assert_eq!(page["items"][0]["video"]["title"], VIDEO_B);
@@ -551,7 +551,7 @@ async fn api_records_and_serves_history() {
     let (_, next) = api
         .send(
             Method::GET,
-            &format!("/api/v0/history?limit=1&continuation={continuation}"),
+            &format!("/api/v1/history?limit=1&continuation={continuation}"),
         )
         .await;
     assert_eq!(next["items"][0]["video"]["title"], "Video aaaaaaaaaaa");
@@ -559,20 +559,20 @@ async fn api_records_and_serves_history() {
     assert_eq!(next["items"][0]["video"]["duration_seconds"], 200);
     assert!(next["continuation"].is_null());
 
-    let (_, list) = api.send(Method::GET, "/api/v0/history/continue").await;
+    let (_, list) = api.send(Method::GET, "/api/v1/history/continue").await;
     let list = list.as_array().unwrap();
     assert_eq!(list.len(), 1);
     assert_eq!(list[0]["progress"]["video_id"], VIDEO_A);
 
     let (status, _) = api
-        .send(Method::DELETE, &format!("/api/v0/history/{VIDEO_A}"))
+        .send(Method::DELETE, &format!("/api/v1/history/{VIDEO_A}"))
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (_, page) = api.send(Method::GET, "/api/v0/history").await;
+    let (_, page) = api.send(Method::GET, "/api/v1/history").await;
     assert_eq!(page["items"].as_array().unwrap().len(), 1);
-    let (status, _) = api.send(Method::DELETE, "/api/v0/history").await;
+    let (status, _) = api.send(Method::DELETE, "/api/v1/history").await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (_, page) = api.send(Method::GET, "/api/v0/history").await;
+    let (_, page) = api.send(Method::GET, "/api/v1/history").await;
     assert_eq!(page["items"].as_array().unwrap().len(), 0);
 }
 
@@ -592,15 +592,15 @@ async fn api_dismisses_from_continue_watching() {
     let (status, _) = api
         .send(
             Method::DELETE,
-            &format!("/api/v0/history/continue/{VIDEO_A}"),
+            &format!("/api/v1/history/continue/{VIDEO_A}"),
         )
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
-    let (_, list) = api.send(Method::GET, "/api/v0/history/continue").await;
+    let (_, list) = api.send(Method::GET, "/api/v1/history/continue").await;
     let list = list.as_array().unwrap();
     assert_eq!(list.len(), 1);
     assert_eq!(list[0]["progress"]["video_id"], VIDEO_B);
-    let (_, page) = api.send(Method::GET, "/api/v0/history").await;
+    let (_, page) = api.send(Method::GET, "/api/v1/history").await;
     assert_eq!(
         page["items"].as_array().unwrap().len(),
         2,
@@ -610,12 +610,12 @@ async fn api_dismisses_from_continue_watching() {
     let (status, _) = api
         .send(
             Method::DELETE,
-            &format!("/api/v0/history/continue/{VIDEO_C}"),
+            &format!("/api/v1/history/continue/{VIDEO_C}"),
         )
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT, "unknown videos succeed too");
     let (status, _) = api
-        .send(Method::DELETE, "/api/v0/history/continue/nope")
+        .send(Method::DELETE, "/api/v1/history/continue/nope")
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
@@ -626,12 +626,12 @@ async fn api_pauses_history() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool).await;
 
-    let (_, settings) = api.send(Method::GET, "/api/v0/history/settings").await;
+    let (_, settings) = api.send(Method::GET, "/api/v1/history/settings").await;
     assert_eq!(settings["paused"], false);
     let (status, settings) = api
         .request(
             Method::PUT,
-            "/api/v0/history/settings",
+            "/api/v1/history/settings",
             Some(("application/json", json!({ "paused": true }).to_string())),
             true,
         )
@@ -645,9 +645,9 @@ async fn api_pauses_history() {
         StatusCode::NO_CONTENT,
         "accepted but ignored"
     );
-    let (_, page) = api.send(Method::GET, "/api/v0/history").await;
+    let (_, page) = api.send(Method::GET, "/api/v1/history").await;
     assert_eq!(page["items"].as_array().unwrap().len(), 0);
-    let (_, settings) = api.send(Method::GET, "/api/v0/history/settings").await;
+    let (_, settings) = api.send(Method::GET, "/api/v1/history/settings").await;
     assert_eq!(settings["paused"], true);
 }
 
@@ -674,16 +674,16 @@ async fn api_rejects_bad_input() {
         .collect::<Vec<_>>()
         .join(",");
     for (method, uri) in [
-        (Method::GET, "/api/v0/progress/nope".to_owned()),
-        (Method::GET, "/api/v0/progress?ids=nope".to_owned()),
-        (Method::GET, format!("/api/v0/progress?ids={many}")),
-        (Method::DELETE, "/api/v0/history/nope".to_owned()),
-        (Method::GET, "/api/v0/history?limit=0".to_owned()),
+        (Method::GET, "/api/v1/progress/nope".to_owned()),
+        (Method::GET, "/api/v1/progress?ids=nope".to_owned()),
+        (Method::GET, format!("/api/v1/progress?ids={many}")),
+        (Method::DELETE, "/api/v1/history/nope".to_owned()),
+        (Method::GET, "/api/v1/history?limit=0".to_owned()),
         (
             Method::GET,
-            "/api/v0/history?continuation=garbage".to_owned(),
+            "/api/v1/history?continuation=garbage".to_owned(),
         ),
-        (Method::GET, "/api/v0/history/continue?limit=51".to_owned()),
+        (Method::GET, "/api/v1/history/continue?limit=51".to_owned()),
     ] {
         let (status, json) = api.send(method.clone(), &uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{method} {uri}: {json}");
@@ -691,7 +691,7 @@ async fn api_rejects_bad_input() {
     let (status, _) = api
         .request(
             Method::PUT,
-            "/api/v0/history/settings",
+            "/api/v1/history/settings",
             Some(("application/json", r#"{"paused":"yes"}"#.into())),
             true,
         )
@@ -699,7 +699,7 @@ async fn api_rejects_bad_input() {
     assert!(status.is_client_error());
     let long = "a".repeat(201);
     let (status, _) = api
-        .send(Method::GET, &format!("/api/v0/history?q={long}"))
+        .send(Method::GET, &format!("/api/v1/history?q={long}"))
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
 }
@@ -855,12 +855,12 @@ async fn api_searches_history() {
         api.report("application/json", &report(id, 30.0, false))
             .await;
     }
-    let (status, page) = api.send(Method::GET, "/api/v0/history?q=%20fire%20").await;
+    let (status, page) = api.send(Method::GET, "/api/v1/history?q=%20fire%20").await;
     assert_eq!(status, StatusCode::OK, "{page}");
     let items = page["items"].as_array().unwrap();
     assert_eq!(items.len(), 1);
     assert_eq!(items[0]["video"]["id"], VIDEO_A);
-    let (_, page) = api.send(Method::GET, "/api/v0/history?q=").await;
+    let (_, page) = api.send(Method::GET, "/api/v1/history?q=").await;
     assert_eq!(
         page["items"].as_array().unwrap().len(),
         2,
@@ -876,16 +876,16 @@ async fn api_sets_retention_up_to_the_maximum() {
     let put = async |body: Value| {
         api.request(
             Method::PUT,
-            "/api/v0/history/settings",
+            "/api/v1/history/settings",
             Some(("application/json", body.to_string())),
             true,
         )
         .await
     };
 
-    let (_, instance) = api.send(Method::GET, "/api/v0/instance").await;
+    let (_, instance) = api.send(Method::GET, "/api/v1/instance").await;
     assert_eq!(instance["history_max_retention"], "90d");
-    let (_, settings) = api.send(Method::GET, "/api/v0/history/settings").await;
+    let (_, settings) = api.send(Method::GET, "/api/v1/history/settings").await;
     assert_eq!(settings, json!({ "paused": false, "retention": "90d" }));
 
     let (status, settings) = put(json!({ "retention": "7d" })).await;
@@ -911,6 +911,6 @@ async fn api_sets_retention_up_to_the_maximum() {
         .set_history_retention(api.user_id, Some(365))
         .await
         .unwrap();
-    let (_, settings) = api.send(Method::GET, "/api/v0/history/settings").await;
+    let (_, settings) = api.send(Method::GET, "/api/v1/history/settings").await;
     assert_eq!(settings["retention"], "90d");
 }

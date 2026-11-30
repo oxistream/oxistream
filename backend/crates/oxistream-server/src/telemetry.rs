@@ -90,9 +90,9 @@ mod tests {
 
     #[test]
     fn redacts_feed_tokens() {
-        let uri = Uri::from_static("/api/v0/feed/atom/secret");
-        assert_eq!(redacted(&uri), "/api/v0/feed/atom/<redacted>");
-        let uri = Uri::from_static("/api/v0/feed?limit=1");
-        assert_eq!(redacted(&uri), "/api/v0/feed?limit=1");
+        let uri = Uri::from_static("/api/v1/feed/atom/secret");
+        assert_eq!(redacted(&uri), "/api/v1/feed/atom/<redacted>");
+        let uri = Uri::from_static("/api/v1/feed?limit=1");
+        assert_eq!(redacted(&uri), "/api/v1/feed?limit=1");
     }
 }

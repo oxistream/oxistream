@@ -46,8 +46,8 @@ async function mockApi(page: Page, { role = 'admin' }: { role?: 'admin' | 'user'
 	};
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -62,7 +62,7 @@ async function mockApi(page: Page, { role = 'admin' }: { role?: 'admin' | 'user'
 			history_max_retention: 'forever'
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		role
 			? json(route, {
 					id: ADMIN_ID,
@@ -73,13 +73,13 @@ async function mockApi(page: Page, { role = 'admin' }: { role?: 'admin' | 'user'
 				})
 			: json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/subscriptions', (route) => json(route, []));
-	await page.route('**/api/v0/admin/users?*', (route) => {
+	await page.route('**/api/v1/subscriptions', (route) => json(route, []));
+	await page.route('**/api/v1/admin/users?*', (route) => {
 		const q = new URL(route.request().url()).searchParams.get('q')?.toLowerCase() ?? '';
 		const users = state.users.filter((u) => u.username.includes(q));
 		return json(route, { users, total: users.length });
 	});
-	await page.route('**/api/v0/admin/users/*', (route) => {
+	await page.route('**/api/v1/admin/users/*', (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		const target = state.users.find((u) => u.id === id);
@@ -101,7 +101,7 @@ async function mockApi(page: Page, { role = 'admin' }: { role?: 'admin' | 'user'
 		}
 		return route.fallback();
 	});
-	await page.route('**/api/v0/admin/status', (route) =>
+	await page.route('**/api/v1/admin/status', (route) =>
 		json(route, {
 			version: '0.1.0',
 			git_sha: 'abcdef1234567890',

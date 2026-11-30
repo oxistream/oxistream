@@ -69,8 +69,8 @@ async function mockApi(page: Page, options: { signedIn?: boolean; list?: unknown
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -83,13 +83,13 @@ async function mockApi(page: Page, options: { signedIn?: boolean; list?: unknown
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		options.signedIn === false
 			? json(route, { code: 'unauthorized', message: '' }, 401)
 			: json(route, account)
 	);
-	await page.route('**/api/v0/subscriptions', (route) => json(route, state.list));
-	await page.route('**/api/v0/subscriptions/*', async (route) => {
+	await page.route('**/api/v1/subscriptions', (route) => json(route, state.list));
+	await page.route('**/api/v1/subscriptions/*', async (route) => {
 		const method = route.request().method();
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		if (method === 'GET') return json(route, { subscribed: state.list.some((c) => c.id === id) });
@@ -102,7 +102,7 @@ async function mockApi(page: Page, options: { signedIn?: boolean; list?: unknown
 		state.list = state.list.filter((c) => c.id !== id);
 		return route.fulfill({ status: 204 });
 	});
-	await page.route('**/api/v0/feed?*', (route) => {
+	await page.route('**/api/v1/feed?*', (route) => {
 		const params = new URL(route.request().url()).searchParams;
 		if (params.get('kind') === 'shorts') return json(route, { items: [], continuation: null });
 		const continuation = params.get('continuation');
@@ -163,7 +163,7 @@ test('without subscriptions the feed points to import and export', async ({ page
 
 test('subscribing on a channel page updates the button and the sidebar', async ({ page }) => {
 	const state = await mockApi(page, { list: [north] });
-	await page.route(`**/api/v0/channels/${forge.id}`, (route) =>
+	await page.route(`**/api/v1/channels/${forge.id}`, (route) =>
 		json(route, {
 			...forge,
 			description: '',
@@ -240,13 +240,13 @@ test('channels with new videos come first and lose their dot once visited', asyn
 		list: [{ ...forge, has_new: false }, { ...north, has_new: true }, anvil]
 	});
 	const visits: string[] = [];
-	await page.route('**/api/v0/subscriptions/*/visit', (route) => {
+	await page.route('**/api/v1/subscriptions/*/visit', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').at(-2) ?? '';
 		visits.push(`${route.request().method()} ${id}`);
 		state.list = state.list.map((c) => (c.id === id ? { ...c, has_new: false } : c));
 		return route.fulfill({ status: 204 });
 	});
-	await page.route(`**/api/v0/channels/${north.id}`, (route) =>
+	await page.route(`**/api/v1/channels/${north.id}`, (route) =>
 		json(route, {
 			...north,
 			description: '',

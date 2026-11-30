@@ -46,7 +46,7 @@ mod tests {
         for (name, value) in pairs {
             headers.insert(*name, HeaderValue::from_static(value));
         }
-        origin_allowed(&headers, &Uri::from_static("/api/v0/auth/login"), public)
+        origin_allowed(&headers, &Uri::from_static("/api/v1/auth/login"), public)
     }
 
     #[test]

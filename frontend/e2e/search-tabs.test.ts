@@ -47,7 +47,7 @@ async function mockSearch(page: Page) {
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/search?*', (route) => {
+	await page.route('**/api/v1/search?*', (route) => {
 		const url = new URL(route.request().url());
 		const type = url.searchParams.get('type') ?? 'all';
 		const continuation = url.searchParams.get('continuation');
@@ -141,7 +141,7 @@ test('results without a known channel render without channel links', async ({ pa
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/search?*', (route) => {
+	await page.route('**/api/v1/search?*', (route) => {
 		const type = new URL(route.request().url()).searchParams.get('type');
 		const items =
 			type === 'shorts'
@@ -182,7 +182,7 @@ test('playlist results link to the playlist page', async ({ page }) => {
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/search?*', (route) =>
+	await page.route('**/api/v1/search?*', (route) =>
 		json(route, {
 			items: [
 				{
@@ -224,7 +224,7 @@ test('playlist results link to the playlist page', async ({ page }) => {
 });
 
 test('a failed tab shows the error state', async ({ page }) => {
-	await page.route('**/api/v0/search?*', (route) =>
+	await page.route('**/api/v1/search?*', (route) =>
 		json(route, { code: 'upstream_error', message: 'boom' }, 502)
 	);
 	await page.goto('/results?search_query=forge&type=videos');

@@ -69,7 +69,7 @@ async fn register(app: &Router, prefix: &str) -> Member {
     let reply = send(
         app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(json!({ "username": name, "password": PASSWORD })),
         None,
     )
@@ -95,7 +95,7 @@ async fn login(app: &Router, name: &str) -> Reply {
     send(
         app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(json!({ "username": name, "password": PASSWORD })),
         None,
     )
@@ -106,7 +106,7 @@ async fn me(app: &Router, member: &Member) -> StatusCode {
     send(
         app,
         Method::GET,
-        "/api/v0/auth/me",
+        "/api/v1/auth/me",
         None,
         Some(&member.token),
     )
@@ -118,7 +118,7 @@ async fn patch(app: &Router, admin: &Member, id: &str, body: Value) -> Reply {
     send(
         app,
         Method::PATCH,
-        &format!("/api/v0/admin/users/{id}"),
+        &format!("/api/v1/admin/users/{id}"),
         Some(body),
         Some(&admin.token),
     )
@@ -129,7 +129,7 @@ async fn delete(app: &Router, admin: &Member, id: &str) -> Reply {
     send(
         app,
         Method::DELETE,
-        &format!("/api/v0/admin/users/{id}"),
+        &format!("/api/v1/admin/users/{id}"),
         None,
         Some(&admin.token),
     )
@@ -153,10 +153,10 @@ fn users(pool: &PgPool) -> PgUserRepository {
 #[ignore = "requires Docker or OXISTREAM_TEST_DATABASE_URL"]
 async fn admin_routes_require_an_admin() {
     let (_db, app, admin, bob) = setup().await;
-    let target = format!("/api/v0/admin/users/{}", admin.id);
+    let target = format!("/api/v1/admin/users/{}", admin.id);
     let routes = [
-        (Method::GET, "/api/v0/admin/users", None),
-        (Method::GET, "/api/v0/admin/status", None),
+        (Method::GET, "/api/v1/admin/users", None),
+        (Method::GET, "/api/v1/admin/status", None),
         (
             Method::PATCH,
             target.as_str(),
@@ -193,7 +193,7 @@ async fn lists_users_with_search_and_pages() {
     let all = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users",
+        "/api/v1/admin/users",
         None,
         Some(&admin.token),
     )
@@ -219,7 +219,7 @@ async fn lists_users_with_search_and_pages() {
     let page = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users?limit=1&offset=1",
+        "/api/v1/admin/users?limit=1&offset=1",
         None,
         Some(&admin.token),
     )
@@ -230,7 +230,7 @@ async fn lists_users_with_search_and_pages() {
     let search = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users?q=BOB",
+        "/api/v1/admin/users?q=BOB",
         None,
         Some(&admin.token),
     )
@@ -240,7 +240,7 @@ async fn lists_users_with_search_and_pages() {
     let wildcard = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users?q=%25",
+        "/api/v1/admin/users?q=%25",
         None,
         Some(&admin.token),
     )
@@ -250,7 +250,7 @@ async fn lists_users_with_search_and_pages() {
     let bad = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users?limit=0",
+        "/api/v1/admin/users?limit=0",
         None,
         Some(&admin.token),
     )
@@ -268,7 +268,7 @@ async fn changes_roles_and_access() {
     let listed = send(
         &app,
         Method::GET,
-        "/api/v0/admin/users",
+        "/api/v1/admin/users",
         None,
         Some(&bob.token),
     )
@@ -422,7 +422,7 @@ async fn reports_instance_status() {
     let reply = send(
         &app,
         Method::GET,
-        "/api/v0/admin/status",
+        "/api/v1/admin/status",
         None,
         Some(&admin.token),
     )

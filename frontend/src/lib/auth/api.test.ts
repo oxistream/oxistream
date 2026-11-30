@@ -11,15 +11,15 @@ const capabilities = {
 
 describe('single sign-on', () => {
 	it('starts at the API with the redirect target', () => {
-		expect(oidcLoginHref('/')).toBe('/api/v0/auth/oidc/login');
-		expect(oidcLoginHref('/watch?v=x')).toBe('/api/v0/auth/oidc/login?redirect=%2Fwatch%3Fv%3Dx');
-		expect(oidcLoginHref('https://evil.example/')).toBe('/api/v0/auth/oidc/login');
+		expect(oidcLoginHref('/')).toBe('/api/v1/auth/oidc/login');
+		expect(oidcLoginHref('/watch?v=x')).toBe('/api/v1/auth/oidc/login?redirect=%2Fwatch%3Fv%3Dx');
+		expect(oidcLoginHref('https://evil.example/')).toBe('/api/v1/auth/oidc/login');
 	});
 
 	it('labels the button with the provider name', () => {
 		expect(ssoButton(capabilities, '/feed')).toEqual({
 			label: 'Sign in with Authentik',
-			href: '/api/v0/auth/oidc/login?redirect=%2Ffeed'
+			href: '/api/v1/auth/oidc/login?redirect=%2Ffeed'
 		});
 		expect(ssoButton({ ...capabilities, oidc_name: null }, '/')?.label).toBe('Sign in with SSO');
 		expect(ssoButton({ ...capabilities, oidc_enabled: false }, '/')).toBeUndefined();

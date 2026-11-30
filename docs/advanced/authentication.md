@@ -42,14 +42,14 @@ Admins manage other users in the [admin pages](../administration/index.md).
 
 ## Require login
 
-`OXISTREAM_REQUIRE_LOGIN=true` rejects anonymous requests to `/api/v0/*` and `/proxy/*` with 401. The SPA then sends every visitor to sign in.
+`OXISTREAM_REQUIRE_LOGIN=true` rejects anonymous requests to `/api/v1/*` and `/proxy/*` with 401. The SPA then sends every visitor to sign in.
 
 These stay open:
 
-- `/api/v0/auth/*`: sign-in, OIDC callback and back-channel logout.
-- `/api/v0/instance`.
-- `/api/v0/feed/atom/{token}`.
-- `/api/v0/rooms/{id}`, `/api/v0/rooms/{id}/ws` and `/api/v0/rooms/{id}/guest`: what a guest needs to join a watch party from its invite link.
+- `/api/v1/auth/*`: sign-in, OIDC callback and back-channel logout.
+- `/api/v1/instance`.
+- `/api/v1/feed/atom/{token}`.
+- `/api/v1/rooms/{id}`, `/api/v1/rooms/{id}/ws` and `/api/v1/rooms/{id}/guest`: what a guest needs to join a watch party from its invite link.
 - `/healthz`, `/readyz`, `/metrics`.
 
 ### Party guests
@@ -73,9 +73,9 @@ Without it (the default), anonymous visitors can search, watch and join parties.
 
     | Setting | Value |
     | --- | --- |
-    | Redirect URI | `{PUBLIC_URL}/api/v0/auth/oidc/callback` |
+    | Redirect URI | `{PUBLIC_URL}/api/v1/auth/oidc/callback` |
     | Post-logout redirect URI | `{PUBLIC_URL}/` |
-    | Back-channel logout URL (optional) | `{PUBLIC_URL}/api/v0/auth/oidc/backchannel-logout`, with "session required" so that logout tokens carry `sid` |
+    | Back-channel logout URL (optional) | `{PUBLIC_URL}/api/v1/auth/oidc/backchannel-logout`, with "session required" so that logout tokens carry `sid` |
 
 3.  Configure Oxistream:
 
@@ -133,11 +133,11 @@ Check your provider's documentation for the current mapper and scope names.
 
 ### Logout
 
-`POST /api/v0/auth/logout` ends the local session. If the provider has an end-session endpoint, the response includes `end_session_url` with `id_token_hint`, and the frontend sends the browser there. The provider then returns the browser to `{PUBLIC_URL}/`.
+`POST /api/v1/auth/logout` ends the local session. If the provider has an end-session endpoint, the response includes `end_session_url` with `id_token_hint`, and the frontend sends the browser there. The provider then returns the browser to `{PUBLIC_URL}/`.
 
 ### Back-channel logout
 
-The provider can end sessions server to server with `POST /api/v0/auth/oidc/backchannel-logout` (form field `logout_token`). This endpoint is exempt from the Origin check and from require-login.
+The provider can end sessions server to server with `POST /api/v1/auth/oidc/backchannel-logout` (form field `logout_token`). This endpoint is exempt from the Origin check and from require-login.
 
 The logout token is verified as follows:
 

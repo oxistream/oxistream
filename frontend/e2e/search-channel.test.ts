@@ -49,7 +49,7 @@ async function mockImages(page: Page) {
 /** Two search pages; records every continuation the app asks for. */
 async function mockSearch(page: Page) {
 	const continuations: (string | null)[] = [];
-	await page.route('**/api/v0/search?*', (route) => {
+	await page.route('**/api/v1/search?*', (route) => {
 		const url = new URL(route.request().url());
 		const continuation = url.searchParams.get('continuation');
 		continuations.push(continuation);
@@ -135,7 +135,7 @@ test('load more button works where IntersectionObserver is missing', async ({ pa
 
 test('search shows an empty state and an error state with retry', async ({ page }) => {
 	let fail = true;
-	await page.route('**/api/v0/search?*', (route) => {
+	await page.route('**/api/v1/search?*', (route) => {
 		const q = new URL(route.request().url()).searchParams.get('q');
 		if (q === 'broken' && fail) {
 			return json(route, { code: 'upstream_error', message: 'boom' }, 502);
@@ -155,7 +155,7 @@ test('search shows an empty state and an error state with retry', async ({ page 
 
 test('suggestions are keyboard navigable and pick a search', async ({ page }) => {
 	await mockSearch(page);
-	await page.route('**/api/v0/search/suggestions?*', (route) =>
+	await page.route('**/api/v1/search/suggestions?*', (route) =>
 		json(route, ['forge welding', 'forge build', 'forging a knife'])
 	);
 	await page.goto('/');
@@ -191,7 +191,7 @@ test('suggestions are keyboard navigable and pick a search', async ({ page }) =>
 
 test('recent searches show on focus and can be removed and cleared', async ({ page }) => {
 	await mockSearch(page);
-	await page.route('**/api/v0/search/suggestions?*', (route) =>
+	await page.route('**/api/v1/search/suggestions?*', (route) =>
 		json(route, ['forge welding', 'forge build', 'forging a knife'])
 	);
 	await page.goto('/');
@@ -253,7 +253,7 @@ test('recent searches show on focus and can be removed and cleared', async ({ pa
 });
 
 test('a pasted YouTube link opens its target directly', async ({ page }) => {
-	await page.route('**/api/v0/resolve?*', (route) => {
+	await page.route('**/api/v1/resolve?*', (route) => {
 		const url = new URL(route.request().url()).searchParams.get('url') ?? '';
 		if (url.includes('@hammerandtongs')) return json(route, { kind: 'channel', id: forge.id });
 		return json(route, { kind: 'video', id: 'dQw4w9WgXcQ', start_seconds: 42 });
@@ -272,7 +272,7 @@ test('a pasted YouTube link opens its target directly', async ({ page }) => {
 });
 
 async function mockChannel(page: Page) {
-	await page.route(`**/api/v0/channels/${forge.id}`, (route) =>
+	await page.route(`**/api/v1/channels/${forge.id}`, (route) =>
 		json(route, {
 			...forge,
 			handle: '@hammerandtongs',
@@ -287,10 +287,10 @@ async function mockChannel(page: Page) {
 			}
 		})
 	);
-	await page.route(`**/api/v0/channels/${forge.id}/videos?*`, (route) =>
+	await page.route(`**/api/v1/channels/${forge.id}/videos?*`, (route) =>
 		json(route, { items: [4, 5].map((n) => video(n, { channel: null })), continuation: null })
 	);
-	await page.route('**/api/v0/channels/UCmissing*', (route) =>
+	await page.route('**/api/v1/channels/UCmissing*', (route) =>
 		json(route, { code: 'not_found', message: 'not found' }, 404)
 	);
 }
@@ -314,7 +314,7 @@ test('channel page renders its header and pages through videos', async ({ page }
 
 test('a handle URL resolves and keeps its address', async ({ page }) => {
 	await mockChannel(page);
-	await page.route('**/api/v0/resolve?*', (route) =>
+	await page.route('**/api/v1/resolve?*', (route) =>
 		json(route, { kind: 'channel', id: forge.id })
 	);
 	await page.goto('/@hammerandtongs');
@@ -344,7 +344,7 @@ test('app routes are not taken for video ids or handles', async ({ page }) => {
 	await expect(page).toHaveURL(/\/settings\/playback$/);
 	await expect(page.getByRole('heading', { level: 1, name: 'Playback' })).toBeVisible();
 
-	await page.route('**/api/v0/youtube/playlists/*', (route) =>
+	await page.route('**/api/v1/youtube/playlists/*', (route) =>
 		json(route, { code: 'not_found', message: 'not found' }, 404)
 	);
 	await page.goto('/playlist?list=PLforgebasics');

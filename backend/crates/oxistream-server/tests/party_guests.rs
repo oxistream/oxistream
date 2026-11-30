@@ -30,14 +30,14 @@ const ROOM: &str = "rrrrrrrrrrrrrrrrrrrrrG";
 const OTHER: &str = "rrrrrrrrrrrrrrrrrrrrrH";
 const GUEST_KEY: &str = "guest-key-0123456789abcdef";
 /// Needs no YouTube request for an empty query.
-const ANONYMOUS: &str = "/api/v0/search/suggestions?q=";
+const ANONYMOUS: &str = "/api/v1/search/suggestions?q=";
 /// A bad signature: 403 once past the login check.
 const PROXY: &str = "/proxy/image/aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS94L2hxLmpwZw?exp=1&sig=x";
 const ACCOUNT_ONLY: [(&str, &str); 4] = [
-    ("GET", "/api/v0/subscriptions"),
-    ("GET", "/api/v0/history"),
-    ("GET", "/api/v0/rooms"),
-    ("POST", "/api/v0/rooms"),
+    ("GET", "/api/v1/subscriptions"),
+    ("GET", "/api/v1/history"),
+    ("GET", "/api/v1/rooms"),
+    ("POST", "/api/v1/rooms"),
 ];
 
 struct Reply {
@@ -177,12 +177,12 @@ async fn guests_join_and_browse_while_in_the_party() {
     let base = common::spawn_upstream(app.clone()).await;
 
     assert!(!admitted(&db.pool, None).await, "no session, no party");
-    let room = send(&app, "GET", &format!("/api/v0/rooms/{ROOM}"), None, None).await;
+    let room = send(&app, "GET", &format!("/api/v1/rooms/{ROOM}"), None, None).await;
     assert_eq!(room.status, StatusCode::OK, "the invite link works");
     let early = send(
         &app,
         "POST",
-        &format!("/api/v0/rooms/{ROOM}/guest"),
+        &format!("/api/v1/rooms/{ROOM}/guest"),
         None,
         Some(json!({ "guest_key": GUEST_KEY })),
     )
@@ -190,7 +190,7 @@ async fn guests_join_and_browse_while_in_the_party() {
     assert_eq!(early.status, StatusCode::NOT_FOUND, "not in the room yet");
 
     let url = format!(
-        "ws://{}:{}/api/v0/rooms/{ROOM}/ws",
+        "ws://{}:{}/api/v1/rooms/{ROOM}/ws",
         base.host_str().unwrap(),
         base.port().unwrap()
     );
@@ -221,7 +221,7 @@ async fn guests_join_and_browse_while_in_the_party() {
     let wrong = send(
         &app,
         "POST",
-        &format!("/api/v0/rooms/{ROOM}/guest"),
+        &format!("/api/v1/rooms/{ROOM}/guest"),
         None,
         Some(json!({ "guest_key": "another-guest-key-0123456789" })),
     )
@@ -234,7 +234,7 @@ async fn guests_join_and_browse_while_in_the_party() {
     let issued = send(
         &app,
         "POST",
-        &format!("/api/v0/rooms/{ROOM}/guest"),
+        &format!("/api/v1/rooms/{ROOM}/guest"),
         None,
         Some(json!({ "guest_key": GUEST_KEY })),
     )
@@ -264,7 +264,7 @@ async fn guests_join_and_browse_while_in_the_party() {
         "a tampered cookie"
     );
 
-    let mut no_origin = Request::post(format!("/api/v0/rooms/{ROOM}/guest"))
+    let mut no_origin = Request::post(format!("/api/v1/rooms/{ROOM}/guest"))
         .header(header::HOST, "tube.test")
         .header(header::CONTENT_TYPE, "application/json")
         .body(Body::from(json!({ "guest_key": GUEST_KEY }).to_string()))
@@ -278,7 +278,7 @@ async fn guests_join_and_browse_while_in_the_party() {
     let released = send(
         &app,
         "DELETE",
-        &format!("/api/v0/rooms/{ROOM}/guest"),
+        &format!("/api/v1/rooms/{ROOM}/guest"),
         Some(&cookie),
         None,
     )

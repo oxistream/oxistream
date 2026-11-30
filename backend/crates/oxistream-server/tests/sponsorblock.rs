@@ -115,7 +115,7 @@ async fn get_json(router: &Router, uri: &str) -> (StatusCode, Value) {
 #[tokio::test]
 async fn segments_are_looked_up_by_hash_prefix() {
     let (router, upstream) = mocked(true).await;
-    let (status, body) = get_json(&router, &format!("/api/v0/videos/{VIDEO}/segments")).await;
+    let (status, body) = get_json(&router, &format!("/api/v1/videos/{VIDEO}/segments")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(
         body,
@@ -144,7 +144,7 @@ async fn segments_are_looked_up_by_hash_prefix() {
     assert!(agent.as_deref().unwrap().starts_with("Oxistream/"));
 
     // Cached: the second lookup does not reach upstream.
-    let (status, _) = get_json(&router, &format!("/api/v0/videos/{VIDEO}/segments")).await;
+    let (status, _) = get_json(&router, &format!("/api/v1/videos/{VIDEO}/segments")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(upstream.requests().len(), 1);
 }
@@ -153,7 +153,7 @@ async fn segments_are_looked_up_by_hash_prefix() {
 async fn upstream_errors_yield_no_segments() {
     let (router, upstream) = mocked(true).await;
     for id in [EMPTY, FAILING] {
-        let (status, body) = get_json(&router, &format!("/api/v0/videos/{id}/segments")).await;
+        let (status, body) = get_json(&router, &format!("/api/v1/videos/{id}/segments")).await;
         assert_eq!(status, StatusCode::OK, "{id}");
         assert_eq!(body, json!({ "segments": [] }), "{id}");
     }
@@ -163,22 +163,22 @@ async fn upstream_errors_yield_no_segments() {
 #[tokio::test]
 async fn disabled_sponsorblock_never_calls_upstream() {
     let (router, upstream) = mocked(false).await;
-    let (status, body) = get_json(&router, &format!("/api/v0/videos/{VIDEO}/segments")).await;
+    let (status, body) = get_json(&router, &format!("/api/v1/videos/{VIDEO}/segments")).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body, json!({ "segments": [] }));
     assert_eq!(upstream.requests().len(), 0);
 
-    let (_, instance) = get_json(&router, "/api/v0/instance").await;
+    let (_, instance) = get_json(&router, "/api/v1/instance").await;
     assert_eq!(instance["sponsorblock"], json!(false));
     let (router, _) = mocked(true).await;
-    let (_, instance) = get_json(&router, "/api/v0/instance").await;
+    let (_, instance) = get_json(&router, "/api/v1/instance").await;
     assert_eq!(instance["sponsorblock"], json!(true));
 }
 
 #[tokio::test]
 async fn invalid_video_id_is_rejected() {
     let (router, upstream) = mocked(true).await;
-    let (status, _) = get_json(&router, "/api/v0/videos/bad!/segments").await;
+    let (status, _) = get_json(&router, "/api/v1/videos/bad!/segments").await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(upstream.requests().len(), 0);
 }
@@ -225,7 +225,7 @@ impl Api {
     ) -> (StatusCode, Value) {
         let mut req = Request::builder()
             .method(method)
-            .uri("/api/v0/settings/sponsorblock")
+            .uri("/api/v1/settings/sponsorblock")
             .header(header::HOST, "tube.test")
             .header(header::ORIGIN, "http://tube.test")
             .header(header::CONTENT_TYPE, "application/json");

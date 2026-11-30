@@ -15,12 +15,12 @@ function retry(failureCount: number, error: Error): boolean {
 }
 
 export function manifestUrl(id: string): string {
-	return `/api/v0/videos/${encodeURIComponent(id)}/manifest.mpd`;
+	return `/api/v1/videos/${encodeURIComponent(id)}/manifest.mpd`;
 }
 
 export async function fetchVideo(id: string, locale = getLocale()): Promise<VideoDetails> {
 	return unwrap(
-		await api.GET('/api/v0/videos/{id}', {
+		await api.GET('/api/v1/videos/{id}', {
 			params: { path: { id }, header: { 'Accept-Language': locale } }
 		})
 	);
@@ -32,7 +32,7 @@ export async function fetchVideo(id: string, locale = getLocale()): Promise<Vide
  */
 export async function fetchManifest(id: string): Promise<string> {
 	return unwrap<string>(
-		await api.GET('/api/v0/videos/{id}/manifest.mpd', {
+		await api.GET('/api/v1/videos/{id}/manifest.mpd', {
 			params: { path: { id } },
 			parseAs: 'text'
 		})

@@ -433,7 +433,7 @@ type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 
 async fn connect(base: &reqwest::Url, room: &str, token: Option<&str>) -> Socket {
     let url = format!(
-        "ws://{}/api/v0/rooms/{room}/ws",
+        "ws://{}/api/v1/rooms/{room}/ws",
         base.host_str()
             .zip(base.port())
             .map_or_else(String::new, |(h, p)| format!("{h}:{p}"))
@@ -544,7 +544,7 @@ async fn replicas_stay_in_sync_through_the_database() {
     let (status, created) = rest(
         &app,
         Method::POST,
-        "/api/v0/rooms",
+        "/api/v1/rooms",
         &token,
         Some(json!({ "video_id": VIDEOS[0] })),
     )
@@ -639,11 +639,11 @@ async fn replicas_stay_in_sync_through_the_database() {
     })
     .await;
 
-    let (status, listed) = rest(&app, Method::GET, "/api/v0/rooms", &token, None).await;
+    let (status, listed) = rest(&app, Method::GET, "/api/v1/rooms", &token, None).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(listed[0]["id"], room.as_str());
     assert_eq!(listed[0]["participant_count"], 1);
-    let uri = format!("/api/v0/rooms/{room}");
+    let uri = format!("/api/v1/rooms/{room}");
     let (status, _) = rest(&app, Method::DELETE, &uri, &token, None).await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     expect(&mut host, "closed").await;
@@ -661,7 +661,7 @@ async fn sockets_need_this_origin_and_a_valid_join() {
     let (_, a) = replica(&db.pool).await;
 
     let url = format!(
-        "ws://{}:{}/api/v0/rooms/{ROOM}/ws",
+        "ws://{}:{}/api/v1/rooms/{ROOM}/ws",
         a.host_str().unwrap(),
         a.port().unwrap()
     );
@@ -1500,7 +1500,7 @@ async fn two_replica_room(pool: &PgPool) -> (Socket, Socket, Value, String, reqw
     let (_, created) = rest(
         &app,
         Method::POST,
-        "/api/v0/rooms",
+        "/api/v1/rooms",
         &token,
         Some(json!({ "video_id": VIDEOS[0] })),
     )

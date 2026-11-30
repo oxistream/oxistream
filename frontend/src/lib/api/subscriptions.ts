@@ -58,7 +58,7 @@ export function isHidingWatched(queryKey: readonly unknown[]): boolean {
 }
 
 async function fetchSubscriptions(signal: AbortSignal): Promise<SubscribedChannel[]> {
-	const list = unwrap(await api.GET('/api/v0/subscriptions', { signal }));
+	const list = unwrap(await api.GET('/api/v1/subscriptions', { signal }));
 	return list.map(toSubscribedChannel);
 }
 
@@ -81,7 +81,7 @@ export function createSubscriptionStateQuery(channelId: () => string | undefined
 			queryKey: subscriptionKeys.state(id),
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/subscriptions/{channel_id}', {
+					await api.GET('/api/v1/subscriptions/{channel_id}', {
 						params: { path: { channel_id: id } },
 						signal
 					})
@@ -106,7 +106,7 @@ async function fetchFeedPage(
 		channel: filters.channel,
 		group: filters.group
 	};
-	const page = unwrap(await api.GET('/api/v0/feed', { params: { query }, signal }));
+	const page = unwrap(await api.GET('/api/v1/feed', { params: { query }, signal }));
 	return {
 		items: page.items.map((video) => (kind === 'shorts' ? toShort(video) : toVideo(video))),
 		continuation: page.continuation ?? undefined
@@ -147,10 +147,10 @@ export function createSubscriptionMutation() {
 			const params = { params: { path: { channel_id: channelId } } };
 			if (subscribe) {
 				return toSubscribedChannel(
-					unwrap(await api.PUT('/api/v0/subscriptions/{channel_id}', params))
+					unwrap(await api.PUT('/api/v1/subscriptions/{channel_id}', params))
 				);
 			}
-			const { response, error } = await api.DELETE('/api/v0/subscriptions/{channel_id}', params);
+			const { response, error } = await api.DELETE('/api/v1/subscriptions/{channel_id}', params);
 			if (!response.ok) unwrap({ error, response });
 			return null;
 		},
@@ -204,7 +204,7 @@ export function createChannelVisitMutation() {
 	const client = useQueryClient();
 	return createMutation(() => ({
 		mutationFn: async (channelId: string) => {
-			const { response, error } = await api.PUT('/api/v0/subscriptions/{channel_id}/visit', {
+			const { response, error } = await api.PUT('/api/v1/subscriptions/{channel_id}/visit', {
 				params: { path: { channel_id: channelId } }
 			});
 			if (!response.ok) unwrap({ error, response });

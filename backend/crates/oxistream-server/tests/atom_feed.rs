@@ -209,7 +209,7 @@ async fn setup() -> (common::TestDb, Router, User, String) {
     (db, app, alice, cookie)
 }
 
-const TOKEN_PATH: &str = "/api/v0/settings/feed-token";
+const TOKEN_PATH: &str = "/api/v1/settings/feed-token";
 
 async fn create(app: &Router, cookie: &str) -> String {
     let created = send(app, Method::POST, TOKEN_PATH, Some(cookie)).await;
@@ -231,7 +231,7 @@ async fn atom_feed_lists_subscriptions_by_token() {
     assert_eq!(status.json()["created_at"], Value::Null);
 
     let path = create(&app, &cookie).await;
-    assert!(path.starts_with("/api/v0/feed/atom/"));
+    assert!(path.starts_with("/api/v1/feed/atom/"));
     let status = send(&app, Method::GET, TOKEN_PATH, Some(&cookie)).await;
     assert!(status.json()["created_at"].is_string());
 
@@ -300,7 +300,7 @@ async fn regenerating_disabling_and_deleting_close_the_feed() {
         send(&app, Method::GET, &new, None).await.status,
         StatusCode::NOT_FOUND
     );
-    for bad in ["/api/v0/feed/atom/nope", "/api/v0/feed/atom/%3Cx%3E"] {
+    for bad in ["/api/v1/feed/atom/nope", "/api/v1/feed/atom/%3Cx%3E"] {
         assert_eq!(
             send(&app, Method::GET, bad, None).await.status,
             StatusCode::NOT_FOUND

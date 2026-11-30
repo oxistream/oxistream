@@ -93,7 +93,7 @@ async fn register(app: &Router, username: &str) -> Reply {
     let reply = send(
         app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(credentials(username, PASSWORD)),
         None,
     )
@@ -121,19 +121,19 @@ async fn register_login_me_logout() {
     );
     let token = registered.token().unwrap();
 
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.status, StatusCode::OK);
     assert_eq!(me.json["id"], registered.json["id"]);
     assert!(me.set_cookie.is_none(), "fresh sessions are not renewed");
 
-    let anonymous = send(&app, Method::GET, "/api/v0/auth/me", None, None).await;
+    let anonymous = send(&app, Method::GET, "/api/v1/auth/me", None, None).await;
     assert_eq!(anonymous.status, StatusCode::UNAUTHORIZED);
     assert_eq!(anonymous.json["code"], "unauthorized");
 
     let login = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&name.to_uppercase(), PASSWORD)),
         Some(&token),
     )
@@ -141,7 +141,7 @@ async fn register_login_me_logout() {
     assert_eq!(login.status, StatusCode::OK, "{}", login.json);
     let new_token = login.token().unwrap();
     assert_ne!(new_token, token);
-    let old = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let old = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(
         old.status,
         StatusCode::UNAUTHORIZED,
@@ -151,7 +151,7 @@ async fn register_login_me_logout() {
     let logout = send(
         &app,
         Method::POST,
-        "/api/v0/auth/logout",
+        "/api/v1/auth/logout",
         None,
         Some(&new_token),
     )
@@ -159,7 +159,7 @@ async fn register_login_me_logout() {
     assert_eq!(logout.status, StatusCode::OK);
     assert_eq!(logout.json, json!({ "end_session_url": null }));
     assert!(logout.set_cookie.unwrap().contains("Max-Age=0"));
-    let after = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&new_token)).await;
+    let after = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&new_token)).await;
     assert_eq!(after.status, StatusCode::UNAUTHORIZED);
     assert!(
         after.set_cookie.unwrap().contains("Max-Age=0"),
@@ -178,7 +178,7 @@ async fn bad_credentials_are_indistinguishable() {
     let wrong_password = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&name, "wrong password!")),
         None,
     )
@@ -186,7 +186,7 @@ async fn bad_credentials_are_indistinguishable() {
     let unknown_user = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&username(), PASSWORD)),
         None,
     )
@@ -357,7 +357,7 @@ async fn usernames_are_unique_ignoring_case() {
     let duplicate = send(
         &app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(credentials(&name.to_lowercase(), PASSWORD)),
         None,
     )
@@ -375,7 +375,7 @@ async fn registration_validates_input() {
     let reply = send(
         &app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(credentials("a b", "short")),
         None,
     )
@@ -389,7 +389,7 @@ async fn registration_validates_input() {
     let malformed = send(
         &app,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(json!({ "username": "x" })),
         None,
     )
@@ -414,13 +414,13 @@ async fn disabled_users_cannot_sign_in_or_use_sessions() {
             .await
             .unwrap()
     );
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.status, StatusCode::UNAUTHORIZED);
 
     let login = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&name, PASSWORD)),
         None,
     )
@@ -432,7 +432,7 @@ async fn disabled_users_cannot_sign_in_or_use_sessions() {
     let wrong = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&name, "wrong password!")),
         None,
     )
@@ -471,7 +471,7 @@ async fn expired_sessions_are_rejected_and_cleaned_up() {
         .await
         .unwrap();
 
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.status, StatusCode::UNAUTHORIZED);
 
     assert!(sessions.delete_expired().await.unwrap() >= 1);
@@ -501,7 +501,7 @@ async fn sessions_slide_when_used() {
     .await
     .unwrap();
 
-    let me = send(&app, Method::GET, "/api/v0/auth/me", None, Some(&token)).await;
+    let me = send(&app, Method::GET, "/api/v1/auth/me", None, Some(&token)).await;
     assert_eq!(me.status, StatusCode::OK);
     let renewed = me.set_cookie.expect("renewed cookie");
     assert!(
@@ -534,7 +534,7 @@ async fn require_login_rejects_anonymous_requests() {
     );
 
     for uri in [
-        "/api/v0/search/suggestions?q=",
+        "/api/v1/search/suggestions?q=",
         "/proxy/image/aHR0cHM6Ly9pLnl0aW1nLmNvbS92aS94L2hxLmpwZw?exp=1&sig=x",
     ] {
         let reply = send(&app, Method::GET, uri, None, None).await;
@@ -544,20 +544,20 @@ async fn require_login_rejects_anonymous_requests() {
     let signed_in = send(
         &app,
         Method::GET,
-        "/api/v0/search/suggestions?q=",
+        "/api/v1/search/suggestions?q=",
         None,
         Some(&token),
     )
     .await;
     assert_eq!(signed_in.status, StatusCode::OK);
 
-    let instance = send(&app, Method::GET, "/api/v0/instance", None, None).await;
+    let instance = send(&app, Method::GET, "/api/v1/instance", None, None).await;
     assert_eq!(instance.status, StatusCode::OK);
     assert_eq!(instance.json["auth"]["require_login"], true);
     let login = send(
         &app,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials("nobody_here", PASSWORD)),
         None,
     )
@@ -580,7 +580,7 @@ async fn disabled_registration_and_local_auth() {
     let reply = send(
         &closed,
         Method::POST,
-        "/api/v0/auth/register",
+        "/api/v1/auth/register",
         Some(credentials(&username(), PASSWORD)),
         None,
     )
@@ -598,14 +598,14 @@ async fn disabled_registration_and_local_auth() {
     let reply = send(
         &no_local,
         Method::POST,
-        "/api/v0/auth/login",
+        "/api/v1/auth/login",
         Some(credentials(&username(), PASSWORD)),
         None,
     )
     .await;
     assert_eq!(reply.status, StatusCode::FORBIDDEN);
     assert_eq!(reply.json["code"], "local_auth_disabled");
-    let instance = send(&no_local, Method::GET, "/api/v0/instance", None, None).await;
+    let instance = send(&no_local, Method::GET, "/api/v1/instance", None, None).await;
     assert_eq!(
         instance.json["auth"],
         json!({

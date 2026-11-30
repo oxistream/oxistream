@@ -179,9 +179,9 @@ impl Api {
 async fn api_requires_login() {
     let db = isolated_test_pool().await;
     let api = Api::new(&db.pool);
-    let like = "/api/v0/likes/vvvvvvvvvv0";
+    let like = "/api/v1/likes/vvvvvvvvvv0";
     for (method, uri) in [
-        (Method::GET, "/api/v0/likes"),
+        (Method::GET, "/api/v1/likes"),
         (Method::GET, like),
         (Method::PUT, like),
         (Method::DELETE, like),
@@ -203,7 +203,7 @@ async fn api_likes_lists_and_unlikes() {
     let bob = Some(bob.as_str());
 
     let (status, json) = api
-        .send(Method::GET, "/api/v0/likes/vvvvvvvvvv0", alice)
+        .send(Method::GET, "/api/v1/likes/vvvvvvvvvv0", alice)
         .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(json["liked"], false);
@@ -211,18 +211,18 @@ async fn api_likes_lists_and_unlikes() {
 
     for id in VIDEOS {
         let (status, json) = api
-            .send(Method::PUT, &format!("/api/v0/likes/{id}"), alice)
+            .send(Method::PUT, &format!("/api/v1/likes/{id}"), alice)
             .await;
         assert_eq!(status, StatusCode::CREATED, "{json}");
         assert_eq!(json["liked"], true);
     }
     let (status, json) = api
-        .send(Method::PUT, "/api/v0/likes/vvvvvvvvvv0", alice)
+        .send(Method::PUT, "/api/v1/likes/vvvvvvvvvv0", alice)
         .await;
     assert_eq!(status, StatusCode::OK);
     assert!(json["liked_at"].is_string());
 
-    let (status, page) = api.send(Method::GET, "/api/v0/likes?limit=2", alice).await;
+    let (status, page) = api.send(Method::GET, "/api/v1/likes?limit=2", alice).await;
     assert_eq!(status, StatusCode::OK, "{page}");
     assert_eq!(page["total"], 3);
     let ids: Vec<&str> = page["items"]
@@ -237,29 +237,29 @@ async fn api_likes_lists_and_unlikes() {
     let (_, rest) = api
         .send(
             Method::GET,
-            &format!("/api/v0/likes?limit=2&continuation={continuation}"),
+            &format!("/api/v1/likes?limit=2&continuation={continuation}"),
             alice,
         )
         .await;
     assert_eq!(rest["items"][0]["video"]["id"], VIDEOS[0]);
     assert!(rest["continuation"].is_null());
 
-    let (_, json) = api.send(Method::GET, "/api/v0/likes", bob).await;
+    let (_, json) = api.send(Method::GET, "/api/v1/likes", bob).await;
     assert_eq!(json["total"], 0, "likes are per user");
 
     let (status, _) = api
-        .send(Method::DELETE, "/api/v0/likes/vvvvvvvvvv1", alice)
+        .send(Method::DELETE, "/api/v1/likes/vvvvvvvvvv1", alice)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT);
     let (status, _) = api
-        .send(Method::DELETE, "/api/v0/likes/vvvvvvvvvv1", alice)
+        .send(Method::DELETE, "/api/v1/likes/vvvvvvvvvv1", alice)
         .await;
     assert_eq!(status, StatusCode::NO_CONTENT, "unliking twice succeeds");
     let (_, json) = api
-        .send(Method::GET, "/api/v0/likes/vvvvvvvvvv1", alice)
+        .send(Method::GET, "/api/v1/likes/vvvvvvvvvv1", alice)
         .await;
     assert_eq!(json["liked"], false);
-    let (_, json) = api.send(Method::GET, "/api/v0/likes", alice).await;
+    let (_, json) = api.send(Method::GET, "/api/v1/likes", alice).await;
     assert_eq!(json["total"], 2);
 }
 
@@ -271,12 +271,12 @@ async fn api_rejects_bad_input() {
     let token = Api::session(&db.pool).await;
     let token = Some(token.as_str());
     for (method, uri) in [
-        (Method::GET, "/api/v0/likes/not-a-video!"),
-        (Method::PUT, "/api/v0/likes/short"),
-        (Method::DELETE, "/api/v0/likes/short"),
-        (Method::GET, "/api/v0/likes?limit=0"),
-        (Method::GET, "/api/v0/likes?limit=101"),
-        (Method::GET, "/api/v0/likes?continuation=nope"),
+        (Method::GET, "/api/v1/likes/not-a-video!"),
+        (Method::PUT, "/api/v1/likes/short"),
+        (Method::DELETE, "/api/v1/likes/short"),
+        (Method::GET, "/api/v1/likes?limit=0"),
+        (Method::GET, "/api/v1/likes?limit=101"),
+        (Method::GET, "/api/v1/likes?continuation=nope"),
     ] {
         let (status, json) = api.send(method.clone(), uri, token).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{method} {uri}: {json}");

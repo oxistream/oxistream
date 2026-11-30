@@ -38,14 +38,14 @@ export function toNewEntry(entry: QueueEntry): Schemas['NewUpNextEntry'] {
 /** The signed-in user's queue on the server. */
 export const queueRemote: QueueRemote = {
 	async load() {
-		return fromQueue(unwrap(await api.GET('/api/v0/queue')));
+		return fromQueue(unwrap(await api.GET('/api/v1/queue')));
 	},
 	async apply(op: QueueOp) {
 		switch (op.type) {
 			case 'add':
 				return fromQueue(
 					unwrap(
-						await api.POST('/api/v0/queue/entries', {
+						await api.POST('/api/v1/queue/entries', {
 							body: {
 								entries: op.entries.map(toNewEntry),
 								position: op.position,
@@ -57,7 +57,7 @@ export const queueRemote: QueueRemote = {
 			case 'remove':
 				return fromQueue(
 					unwrap(
-						await api.DELETE('/api/v0/queue/entries/{key}', {
+						await api.DELETE('/api/v1/queue/entries/{key}', {
 							params: { path: { key: op.key } }
 						})
 					)
@@ -65,14 +65,14 @@ export const queueRemote: QueueRemote = {
 			case 'move':
 				return fromQueue(
 					unwrap(
-						await api.PUT('/api/v0/queue/entries/{key}/position', {
+						await api.PUT('/api/v1/queue/entries/{key}/position', {
 							params: { path: { key: op.key } },
 							body: { index: op.index }
 						})
 					)
 				);
 			case 'clear':
-				return fromQueue(unwrap(await api.DELETE('/api/v0/queue')));
+				return fromQueue(unwrap(await api.DELETE('/api/v1/queue')));
 		}
 	}
 };

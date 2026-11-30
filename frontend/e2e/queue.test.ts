@@ -152,9 +152,9 @@ class FakeQueue {
 	}
 
 	async route(context: BrowserContext) {
-		await context.route(/\/api\/v0\/queue(\/.*)?$/, (route) => {
+		await context.route(/\/api\/v1\/queue(\/.*)?$/, (route) => {
 			const request = route.request();
-			const path = new URL(request.url()).pathname.replace('/api/v0/queue', '');
+			const path = new URL(request.url()).pathname.replace('/api/v1/queue', '');
 			const method = request.method();
 			this.requests.push(`${method} ${path || '/'}`);
 			const key = decodeURIComponent(path.split('/')[2] ?? '');
@@ -206,17 +206,17 @@ async function mockApi(
 			body: CLIP.subarray(start, end + 1)
 		});
 	});
-	await context.route('**/api/v0/**', (route) =>
+	await context.route('**/api/v1/**', (route) =>
 		json(route, { code: 'not_found', message: '' }, 404)
 	);
-	await context.route('**/api/v0/auth/me', (route) =>
+	await context.route('**/api/v1/auth/me', (route) =>
 		room || queue ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
 	await queue?.route(context);
 	if (queue)
-		await context.route('**/api/v0/progress/*', (route) => json(route, { progress: null }));
-	await context.route('**/api/v0/subscriptions*', (route) => json(route, []));
-	await context.route('**/api/v0/videos/*/manifest.mpd', (route) => {
+		await context.route('**/api/v1/progress/*', (route) => json(route, { progress: null }));
+	await context.route('**/api/v1/subscriptions*', (route) => json(route, []));
+	await context.route('**/api/v1/videos/*/manifest.mpd', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').at(-2)!;
 		return route.fulfill({
 			status: 200,
@@ -224,7 +224,7 @@ async function mockApi(
 			body: MPD.replace('{id}', id)
 		});
 	});
-	await context.route(/\/api\/v0\/videos\/[^/]+$/, (route) => {
+	await context.route(/\/api\/v1\/videos\/[^/]+$/, (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop()!;
 		return json(route, {
 			...summary(id),
@@ -238,10 +238,10 @@ async function mockApi(
 		});
 	});
 	if (!room) return;
-	await context.route(`**/api/v0/rooms/${ROOM}`, (route) =>
+	await context.route(`**/api/v1/rooms/${ROOM}`, (route) =>
 		json(route, { id: ROOM, owner: 'mara', is_owner: true, created_at: '2026-11-26T10:00:00Z' })
 	);
-	await context.routeWebSocket(/\/api\/v0\/rooms\/[^/]+\/ws$/, (socket) => {
+	await context.routeWebSocket(/\/api\/v1\/rooms\/[^/]+\/ws$/, (socket) => {
 		socket.onMessage((message) => room.handle(socket, String(message)));
 	});
 }

@@ -81,8 +81,8 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 	const unauthorized = (route: Route) => json(route, { code: 'unauthorized', message: '' }, 401);
 
 	await page.route('**/proxy/**', (route) => route.fulfill({ status: 404, body: '' }));
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -95,13 +95,13 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : unauthorized(route)
 	);
-	await page.route('**/api/v0/subscriptions', (route) =>
+	await page.route('**/api/v1/subscriptions', (route) =>
 		json(route, [subscription(FORGE), subscription(NORTH)])
 	);
-	await page.route('**/api/v0/settings', (route) => {
+	await page.route('**/api/v1/settings', (route) => {
 		if (!signedIn) return unauthorized(route);
 		if (route.request().method() === 'PATCH') {
 			const patch = route.request().postDataJSON() as Record<string, unknown>;
@@ -110,7 +110,7 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 		}
 		return json(route, state.settings);
 	});
-	await page.route('**/api/v0/feed?*', (route) => {
+	await page.route('**/api/v1/feed?*', (route) => {
 		const params = new URL(route.request().url()).searchParams;
 		const kind = params.get('kind') ?? 'all';
 		const channel = params.get('channel');
@@ -125,22 +125,22 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 		).map(summary);
 		return json(route, { items, continuation: null });
 	});
-	await page.route('**/api/v0/search?*', (route) =>
+	await page.route('**/api/v1/search?*', (route) =>
 		json(route, {
 			items: VIDEOS.map((v) => ({ type: 'video', ...summary(v) })),
 			continuation: null,
 			corrected_query: null
 		})
 	);
-	await page.route('**/api/v0/progress?*', (route) => {
+	await page.route('**/api/v1/progress?*', (route) => {
 		const ids = new URL(route.request().url()).searchParams.get('ids')?.split(',') ?? [];
 		return json(route, ids.filter((id) => state.watched.has(id)).map(progress));
 	});
-	await page.route('**/api/v0/progress/*', (route) => {
+	await page.route('**/api/v1/progress/*', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop() ?? '';
 		return json(route, { progress: state.watched.has(id) ? progress(id) : null });
 	});
-	await page.route('**/api/v0/history/*', (route) => {
+	await page.route('**/api/v1/history/*', (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		if (request.method() === 'PUT') {
@@ -155,7 +155,7 @@ async function mockApi(page: Page, { signedIn = true } = {}) {
 		}
 		return route.fallback();
 	});
-	await page.route('**/api/v0/hidden-videos/*', (route) => {
+	await page.route('**/api/v1/hidden-videos/*', (route) => {
 		const request = route.request();
 		const id = new URL(request.url()).pathname.split('/').pop() ?? '';
 		state.calls.push(`${request.method() === 'PUT' ? 'HIDE' : 'UNHIDE'} ${id}`);

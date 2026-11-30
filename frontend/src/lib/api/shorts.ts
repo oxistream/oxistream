@@ -26,7 +26,7 @@ async function fetchDiscoveryPage(
 	signal: AbortSignal
 ): Promise<DiscoveryPage> {
 	const page = unwrap(
-		await api.GET('/api/v0/shorts/discover', {
+		await api.GET('/api/v1/shorts/discover', {
 			params: { query: { continuation }, header: { 'Accept-Language': locale } },
 			signal
 		})
@@ -64,7 +64,7 @@ export function createShortDetailsQuery(id: () => string | null) {
 			queryKey: ['shorts', 'details', videoId, locale],
 			queryFn: async ({ signal }: { signal: AbortSignal }) =>
 				unwrap(
-					await api.GET('/api/v0/shorts/{id}', {
+					await api.GET('/api/v1/shorts/{id}', {
 						params: { path: { id: videoId! }, header: { 'Accept-Language': locale } },
 						signal
 					})

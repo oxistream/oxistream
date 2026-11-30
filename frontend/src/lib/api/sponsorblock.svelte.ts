@@ -25,7 +25,7 @@ export function useSegments(id: () => string | null) {
 			queryKey: sponsorBlockKeys.segments(videoId),
 			queryFn: async ({ signal }: { signal: AbortSignal }): Promise<Segment[]> =>
 				unwrap(
-					await api.GET('/api/v0/videos/{id}/segments', {
+					await api.GET('/api/v1/videos/{id}/segments', {
 						params: { path: { id: videoId! } },
 						signal
 					})
@@ -53,14 +53,14 @@ export function useSponsorBlockSettings() {
 	const server = createQuery(() => ({
 		queryKey: sponsorBlockKeys.settings,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			normalizeSettings(unwrap(await api.GET('/api/v0/settings/sponsorblock', { signal }))),
+			normalizeSettings(unwrap(await api.GET('/api/v1/settings/sponsorblock', { signal }))),
 		enabled: session.user !== null,
 		staleTime: 5 * 60_000
 	}));
 
 	const save = createMutation(() => ({
 		mutationFn: async (next: SponsorBlockSettings) =>
-			normalizeSettings(unwrap(await api.PUT('/api/v0/settings/sponsorblock', { body: next }))),
+			normalizeSettings(unwrap(await api.PUT('/api/v1/settings/sponsorblock', { body: next }))),
 		onMutate: async (next: SponsorBlockSettings) => {
 			await client.cancelQueries({ queryKey: sponsorBlockKeys.settings });
 			const previous = client.getQueryData<SponsorBlockSettings>(sponsorBlockKeys.settings);

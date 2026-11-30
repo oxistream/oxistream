@@ -10,7 +10,7 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/v0/account": {
+    "/api/v1/account": {
       "delete": {
         "tags": [
           "account"
@@ -108,7 +108,7 @@
         ]
       }
     },
-    "/api/v0/account/password": {
+    "/api/v1/account/password": {
       "post": {
         "tags": [
           "account"
@@ -198,7 +198,7 @@
         ]
       }
     },
-    "/api/v0/admin/status": {
+    "/api/v1/admin/status": {
       "get": {
         "tags": [
           "admin"
@@ -244,7 +244,7 @@
         ]
       }
     },
-    "/api/v0/admin/users": {
+    "/api/v1/admin/users": {
       "get": {
         "tags": [
           "admin"
@@ -333,7 +333,7 @@
         ]
       }
     },
-    "/api/v0/admin/users/{id}": {
+    "/api/v1/admin/users/{id}": {
       "delete": {
         "tags": [
           "admin"
@@ -493,7 +493,7 @@
         ]
       }
     },
-    "/api/v0/auth/login": {
+    "/api/v1/auth/login": {
       "post": {
         "tags": [
           "auth"
@@ -572,7 +572,7 @@
         }
       }
     },
-    "/api/v0/auth/logout": {
+    "/api/v1/auth/logout": {
       "post": {
         "tags": [
           "auth"
@@ -612,7 +612,7 @@
         }
       }
     },
-    "/api/v0/auth/me": {
+    "/api/v1/auth/me": {
       "get": {
         "tags": [
           "auth"
@@ -647,13 +647,13 @@
         ]
       }
     },
-    "/api/v0/auth/oidc/backchannel-logout": {
+    "/api/v1/auth/oidc/backchannel-logout": {
       "post": {
         "tags": [
           "auth"
         ],
         "summary": "Handle OIDC back-channel logout",
-        "description": "Back-channel logout: the provider ends sessions server to server.\n\nSigns out the sessions with the token's `sid`, or all sessions of its `sub`. Configure\n`{PUBLIC_URL}/api/v0/auth/oidc/backchannel-logout` as the client's back-channel logout URL.\nNeeds no `Origin` header or session.",
+        "description": "Back-channel logout: the provider ends sessions server to server.\n\nSigns out the sessions with the token's `sid`, or all sessions of its `sub`. Configure\n`{PUBLIC_URL}/api/v1/auth/oidc/backchannel-logout` as the client's back-channel logout URL.\nNeeds no `Origin` header or session.",
         "operationId": "backchannel_logout",
         "requestBody": {
           "content": {
@@ -692,7 +692,7 @@
         }
       }
     },
-    "/api/v0/auth/oidc/callback": {
+    "/api/v1/auth/oidc/callback": {
       "get": {
         "tags": [
           "auth"
@@ -765,7 +765,7 @@
         }
       }
     },
-    "/api/v0/auth/oidc/login": {
+    "/api/v1/auth/oidc/login": {
       "get": {
         "tags": [
           "auth"
@@ -804,7 +804,7 @@
         }
       }
     },
-    "/api/v0/auth/register": {
+    "/api/v1/auth/register": {
       "post": {
         "tags": [
           "auth"
@@ -894,7 +894,7 @@
         }
       }
     },
-    "/api/v0/blocks": {
+    "/api/v1/blocks": {
       "get": {
         "tags": [
           "blocks"
@@ -933,7 +933,7 @@
         ]
       }
     },
-    "/api/v0/blocks/{channel_id}": {
+    "/api/v1/blocks/{channel_id}": {
       "put": {
         "tags": [
           "blocks"
@@ -1112,7 +1112,7 @@
         ]
       }
     },
-    "/api/v0/channels/{id}": {
+    "/api/v1/channels/{id}": {
       "get": {
         "tags": [
           "youtube"
@@ -1196,7 +1196,7 @@
         }
       }
     },
-    "/api/v0/channels/{id}/live": {
+    "/api/v1/channels/{id}/live": {
       "get": {
         "tags": [
           "youtube"
@@ -1303,7 +1303,7 @@
         }
       }
     },
-    "/api/v0/channels/{id}/playlists": {
+    "/api/v1/channels/{id}/playlists": {
       "get": {
         "tags": [
           "youtube"
@@ -1396,7 +1396,7 @@
         }
       }
     },
-    "/api/v0/channels/{id}/search": {
+    "/api/v1/channels/{id}/search": {
       "get": {
         "tags": [
           "youtube"
@@ -1498,7 +1498,7 @@
         }
       }
     },
-    "/api/v0/channels/{id}/shorts": {
+    "/api/v1/channels/{id}/shorts": {
       "get": {
         "tags": [
           "youtube"
@@ -1605,7 +1605,7 @@
         }
       }
     },
-    "/api/v0/channels/{id}/videos": {
+    "/api/v1/channels/{id}/videos": {
       "get": {
         "tags": [
           "youtube"
@@ -1712,7 +1712,7 @@
         }
       }
     },
-    "/api/v0/feed": {
+    "/api/v1/feed": {
       "get": {
         "tags": [
           "subscriptions"
@@ -1831,7 +1831,7 @@
         ]
       }
     },
-    "/api/v0/feed/atom/{token}": {
+    "/api/v1/feed/atom/{token}": {
       "get": {
         "tags": [
           "subscriptions"
@@ -1874,7 +1874,7 @@
         }
       }
     },
-    "/api/v0/hidden-videos/{video_id}": {
+    "/api/v1/hidden-videos/{video_id}": {
       "put": {
         "tags": [
           "hidden-videos"
@@ -1994,7 +1994,7 @@
         ]
       }
     },
-    "/api/v0/history": {
+    "/api/v1/history": {
       "get": {
         "tags": [
           "history"
@@ -2109,7 +2109,7 @@
         ]
       }
     },
-    "/api/v0/history/continue": {
+    "/api/v1/history/continue": {
       "get": {
         "tags": [
           "history"
@@ -2171,7 +2171,7 @@
         ]
       }
     },
-    "/api/v0/history/continue/{video_id}": {
+    "/api/v1/history/continue/{video_id}": {
       "delete": {
         "tags": [
           "history"
@@ -2232,7 +2232,7 @@
         ]
       }
     },
-    "/api/v0/history/settings": {
+    "/api/v1/history/settings": {
       "get": {
         "tags": [
           "history"
@@ -2342,7 +2342,7 @@
         ]
       }
     },
-    "/api/v0/history/{video_id}": {
+    "/api/v1/history/{video_id}": {
       "put": {
         "tags": [
           "history"
@@ -2488,7 +2488,7 @@
         ]
       }
     },
-    "/api/v0/instance": {
+    "/api/v1/instance": {
       "get": {
         "tags": [
           "instance"
@@ -2510,7 +2510,7 @@
         }
       }
     },
-    "/api/v0/likes": {
+    "/api/v1/likes": {
       "get": {
         "tags": [
           "likes"
@@ -2578,7 +2578,7 @@
         ]
       }
     },
-    "/api/v0/likes/{video_id}": {
+    "/api/v1/likes/{video_id}": {
       "get": {
         "tags": [
           "likes"
@@ -2812,7 +2812,7 @@
         ]
       }
     },
-    "/api/v0/playlist-follows": {
+    "/api/v1/playlist-follows": {
       "get": {
         "tags": [
           "playlists"
@@ -2851,7 +2851,7 @@
         ]
       }
     },
-    "/api/v0/playlist-follows/{playlist_id}": {
+    "/api/v1/playlist-follows/{playlist_id}": {
       "get": {
         "tags": [
           "playlists"
@@ -3073,7 +3073,7 @@
         ]
       }
     },
-    "/api/v0/playlist-follows/{playlist_id}/seen": {
+    "/api/v1/playlist-follows/{playlist_id}/seen": {
       "put": {
         "tags": [
           "playlists"
@@ -3144,7 +3144,7 @@
         ]
       }
     },
-    "/api/v0/playlists": {
+    "/api/v1/playlists": {
       "get": {
         "tags": [
           "playlists"
@@ -3277,7 +3277,7 @@
         ]
       }
     },
-    "/api/v0/playlists/import": {
+    "/api/v1/playlists/import": {
       "post": {
         "tags": [
           "playlists"
@@ -3397,7 +3397,7 @@
         ]
       }
     },
-    "/api/v0/playlists/{id}": {
+    "/api/v1/playlists/{id}": {
       "get": {
         "tags": [
           "playlists"
@@ -3582,7 +3582,7 @@
         ]
       }
     },
-    "/api/v0/playlists/{id}/items/{video_id}": {
+    "/api/v1/playlists/{id}/items/{video_id}": {
       "put": {
         "tags": [
           "playlists"
@@ -3799,7 +3799,7 @@
         ]
       }
     },
-    "/api/v0/playlists/{id}/items/{video_id}/position": {
+    "/api/v1/playlists/{id}/items/{video_id}/position": {
       "put": {
         "tags": [
           "playlists"
@@ -3889,7 +3889,7 @@
         ]
       }
     },
-    "/api/v0/playlists/{id}/last-played": {
+    "/api/v1/playlists/{id}/last-played": {
       "put": {
         "tags": [
           "playlists"
@@ -3970,7 +3970,7 @@
         ]
       }
     },
-    "/api/v0/progress": {
+    "/api/v1/progress": {
       "get": {
         "tags": [
           "history"
@@ -4088,7 +4088,7 @@
         ]
       }
     },
-    "/api/v0/progress/{video_id}": {
+    "/api/v1/progress/{video_id}": {
       "get": {
         "tags": [
           "history"
@@ -4145,7 +4145,7 @@
         ]
       }
     },
-    "/api/v0/queue": {
+    "/api/v1/queue": {
       "get": {
         "tags": [
           "queue"
@@ -4226,7 +4226,7 @@
         ]
       }
     },
-    "/api/v0/queue/entries": {
+    "/api/v1/queue/entries": {
       "post": {
         "tags": [
           "queue"
@@ -4293,7 +4293,7 @@
         ]
       }
     },
-    "/api/v0/queue/entries/{key}": {
+    "/api/v1/queue/entries/{key}": {
       "delete": {
         "tags": [
           "queue"
@@ -4361,7 +4361,7 @@
         ]
       }
     },
-    "/api/v0/queue/entries/{key}/position": {
+    "/api/v1/queue/entries/{key}/position": {
       "put": {
         "tags": [
           "queue"
@@ -4439,7 +4439,7 @@
         ]
       }
     },
-    "/api/v0/resolve": {
+    "/api/v1/resolve": {
       "get": {
         "tags": [
           "youtube"
@@ -4511,7 +4511,7 @@
         }
       }
     },
-    "/api/v0/rooms": {
+    "/api/v1/rooms": {
       "get": {
         "tags": [
           "rooms"
@@ -4555,7 +4555,7 @@
           "rooms"
         ],
         "summary": "Create room",
-        "description": "Opens a room. Anyone with its link can join through the WebSocket at `/api/v0/rooms/{id}/ws`,\nspeaking `RoomClientMessage` and `RoomServerMessage`. Rooms expire a day after the last\nparticipant left.",
+        "description": "Opens a room. Anyone with its link can join through the WebSocket at `/api/v1/rooms/{id}/ws`,\nspeaking `RoomClientMessage` and `RoomServerMessage`. Rooms expire a day after the last\nparticipant left.",
         "operationId": "create_room",
         "requestBody": {
           "content": {
@@ -4636,7 +4636,7 @@
         ]
       }
     },
-    "/api/v0/rooms/{id}": {
+    "/api/v1/rooms/{id}": {
       "get": {
         "tags": [
           "rooms"
@@ -4738,7 +4738,7 @@
         ]
       }
     },
-    "/api/v0/rooms/{id}/guest": {
+    "/api/v1/rooms/{id}/guest": {
       "post": {
         "tags": [
           "rooms"
@@ -4838,7 +4838,7 @@
         }
       }
     },
-    "/api/v0/search": {
+    "/api/v1/search": {
       "get": {
         "tags": [
           "youtube"
@@ -4982,7 +4982,7 @@
         }
       }
     },
-    "/api/v0/search/suggestions": {
+    "/api/v1/search/suggestions": {
       "get": {
         "tags": [
           "youtube"
@@ -5029,7 +5029,7 @@
         }
       }
     },
-    "/api/v0/settings": {
+    "/api/v1/settings": {
       "get": {
         "tags": [
           "settings"
@@ -5140,7 +5140,7 @@
         ]
       }
     },
-    "/api/v0/settings/feed-token": {
+    "/api/v1/settings/feed-token": {
       "get": {
         "tags": [
           "settings"
@@ -5257,7 +5257,7 @@
         ]
       }
     },
-    "/api/v0/settings/sponsorblock": {
+    "/api/v1/settings/sponsorblock": {
       "get": {
         "tags": [
           "sponsorblock"
@@ -5357,7 +5357,7 @@
         ]
       }
     },
-    "/api/v0/shorts/discover": {
+    "/api/v1/shorts/discover": {
       "get": {
         "tags": [
           "shorts"
@@ -5431,7 +5431,7 @@
         }
       }
     },
-    "/api/v0/shorts/{id}": {
+    "/api/v1/shorts/{id}": {
       "get": {
         "tags": [
           "shorts"
@@ -5515,7 +5515,7 @@
         }
       }
     },
-    "/api/v0/subscription-groups": {
+    "/api/v1/subscription-groups": {
       "get": {
         "tags": [
           "subscriptions"
@@ -5638,7 +5638,7 @@
         ]
       }
     },
-    "/api/v0/subscription-groups/{id}": {
+    "/api/v1/subscription-groups/{id}": {
       "delete": {
         "tags": [
           "subscriptions"
@@ -5784,7 +5784,7 @@
         ]
       }
     },
-    "/api/v0/subscription-groups/{id}/channels/{channel_id}": {
+    "/api/v1/subscription-groups/{id}/channels/{channel_id}": {
       "put": {
         "tags": [
           "subscriptions"
@@ -5942,7 +5942,7 @@
         ]
       }
     },
-    "/api/v0/subscription-groups/{id}/position": {
+    "/api/v1/subscription-groups/{id}/position": {
       "put": {
         "tags": [
           "subscriptions"
@@ -6012,7 +6012,7 @@
         ]
       }
     },
-    "/api/v0/subscriptions": {
+    "/api/v1/subscriptions": {
       "get": {
         "tags": [
           "subscriptions"
@@ -6051,7 +6051,7 @@
         ]
       }
     },
-    "/api/v0/subscriptions/export": {
+    "/api/v1/subscriptions/export": {
       "get": {
         "tags": [
           "subscriptions"
@@ -6112,7 +6112,7 @@
         ]
       }
     },
-    "/api/v0/subscriptions/import": {
+    "/api/v1/subscriptions/import": {
       "post": {
         "tags": [
           "subscriptions"
@@ -6189,7 +6189,7 @@
         ]
       }
     },
-    "/api/v0/subscriptions/{channel_id}": {
+    "/api/v1/subscriptions/{channel_id}": {
       "get": {
         "tags": [
           "subscriptions"
@@ -6381,7 +6381,7 @@
         ]
       }
     },
-    "/api/v0/subscriptions/{channel_id}/visit": {
+    "/api/v1/subscriptions/{channel_id}/visit": {
       "put": {
         "tags": [
           "subscriptions"
@@ -6442,7 +6442,7 @@
         ]
       }
     },
-    "/api/v0/trending": {
+    "/api/v1/trending": {
       "get": {
         "tags": [
           "youtube"
@@ -6527,7 +6527,7 @@
         }
       }
     },
-    "/api/v0/videos/{id}": {
+    "/api/v1/videos/{id}": {
       "get": {
         "tags": [
           "youtube"
@@ -6611,7 +6611,7 @@
         }
       }
     },
-    "/api/v0/videos/{id}/manifest.mpd": {
+    "/api/v1/videos/{id}/manifest.mpd": {
       "get": {
         "tags": [
           "youtube"
@@ -6684,7 +6684,7 @@
         }
       }
     },
-    "/api/v0/videos/{id}/segments": {
+    "/api/v1/videos/{id}/segments": {
       "get": {
         "tags": [
           "sponsorblock"
@@ -6726,7 +6726,7 @@
         }
       }
     },
-    "/api/v0/videos/{id}/storyboard.vtt": {
+    "/api/v1/videos/{id}/storyboard.vtt": {
       "get": {
         "tags": [
           "youtube"
@@ -6799,7 +6799,7 @@
         }
       }
     },
-    "/api/v0/youtube/playlists/{id}": {
+    "/api/v1/youtube/playlists/{id}": {
       "get": {
         "tags": [
           "youtube"
@@ -6883,7 +6883,7 @@
         }
       }
     },
-    "/api/v0/youtube/playlists/{id}/videos": {
+    "/api/v1/youtube/playlists/{id}/videos": {
       "get": {
         "tags": [
           "youtube"
@@ -7294,7 +7294,7 @@
           },
           "oidc_enabled": {
             "type": "boolean",
-            "description": "Single sign-on via `OpenID` Connect, started at `/api/v0/auth/oidc/login`."
+            "description": "Single sign-on via `OpenID` Connect, started at `/api/v1/auth/oidc/login`."
           },
           "oidc_name": {
             "type": [

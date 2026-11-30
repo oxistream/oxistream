@@ -67,7 +67,7 @@ export function createBlocksQuery() {
 	return createQuery(() => ({
 		queryKey: blockKeys.list,
 		queryFn: async ({ signal }: { signal: AbortSignal }) =>
-			unwrap(await api.GET('/api/v0/blocks', { signal })).map(toBlockedChannel),
+			unwrap(await api.GET('/api/v1/blocks', { signal })).map(toBlockedChannel),
 		enabled: session.user !== null,
 		staleTime: 5 * 60_000
 	}));
@@ -89,13 +89,13 @@ export function createBlockMutation() {
 			const path = { channel_id: channel.id };
 			if (block) {
 				unwrap(
-					await api.PUT('/api/v0/blocks/{channel_id}', {
+					await api.PUT('/api/v1/blocks/{channel_id}', {
 						params: { path, header: { 'Accept-Language': getLocale() } }
 					})
 				);
 				return;
 			}
-			const { response, error } = await api.DELETE('/api/v0/blocks/{channel_id}', {
+			const { response, error } = await api.DELETE('/api/v1/blocks/{channel_id}', {
 				params: { path }
 			});
 			if (!response.ok) unwrap({ error, response });

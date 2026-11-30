@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 use sha2::Sha256;
 
 pub const COOKIE: &str = "oxistream_oidc";
-const COOKIE_PATH: &str = "/api/v0/auth/oidc";
+const COOKIE_PATH: &str = "/api/v1/auth/oidc";
 pub const TTL: Duration = Duration::from_mins(10);
 const DOMAIN: &[u8] = b"oxistream-oidc-pending\0";
 
@@ -140,7 +140,7 @@ mod tests {
     fn cookie_is_scoped_to_the_oidc_endpoints() {
         assert_eq!(
             cookie("v", true),
-            "oxistream_oidc=v; HttpOnly; SameSite=Lax; Path=/api/v0/auth/oidc; Max-Age=600; Secure"
+            "oxistream_oidc=v; HttpOnly; SameSite=Lax; Path=/api/v1/auth/oidc; Max-Age=600; Secure"
         );
         let mut headers = HeaderMap::new();
         headers.insert(

@@ -60,7 +60,7 @@ fn invalid_request(description: impl Into<String>) -> Response {
 /// Back-channel logout: the provider ends sessions server to server.
 ///
 /// Signs out the sessions with the token's `sid`, or all sessions of its `sub`. Configure
-/// `{PUBLIC_URL}/api/v0/auth/oidc/backchannel-logout` as the client's back-channel logout URL.
+/// `{PUBLIC_URL}/api/v1/auth/oidc/backchannel-logout` as the client's back-channel logout URL.
 /// Needs no `Origin` header or session.
 #[utoipa::path(
     post,

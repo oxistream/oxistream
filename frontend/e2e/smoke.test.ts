@@ -4,7 +4,7 @@ test.use({ locale: 'en-US' });
 
 // No backend: every API call fails, so guests get the home page's search fallback.
 test.beforeEach(async ({ page }) => {
-	await page.route('**/api/v0/**', (route) =>
+	await page.route('**/api/v1/**', (route) =>
 		route.fulfill({ status: 502, contentType: 'application/json', body: '{}' })
 	);
 });

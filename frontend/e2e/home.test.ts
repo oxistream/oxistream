@@ -61,8 +61,8 @@ async function mockApi(
 	await page.route('**/proxy/image/**', (route) =>
 		route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL })
 	);
-	await page.route('**/api/v0/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
-	await page.route('**/api/v0/instance', (route) =>
+	await page.route('**/api/v1/**', (route) => json(route, { code: 'not_found', message: '' }, 404));
+	await page.route('**/api/v1/instance', (route) =>
 		json(route, {
 			name: 'Oxistream',
 			version: '0.1.0',
@@ -75,10 +75,10 @@ async function mockApi(
 			}
 		})
 	);
-	await page.route('**/api/v0/auth/me', (route) =>
+	await page.route('**/api/v1/auth/me', (route) =>
 		signedIn ? json(route, account) : json(route, { code: 'unauthorized', message: '' }, 401)
 	);
-	await page.route('**/api/v0/trending?*', (route) => {
+	await page.route('**/api/v1/trending?*', (route) => {
 		const category = new URL(route.request().url()).searchParams.get('category') as
 			keyof Trending | null;
 		const count = category ? trending[category] : undefined;
@@ -91,7 +91,7 @@ async function mockApi(
 			items: Array.from({ length: count }, (_, i) => video(category ?? 'x', i + 1))
 		});
 	});
-	await page.route('**/api/v0/subscriptions', (route) =>
+	await page.route('**/api/v1/subscriptions', (route) =>
 		json(
 			route,
 			Array.from({ length: subscriptions }, () => ({
@@ -102,13 +102,13 @@ async function mockApi(
 			}))
 		)
 	);
-	await page.route('**/api/v0/feed?*', (route) =>
+	await page.route('**/api/v1/feed?*', (route) =>
 		json(route, {
 			items: Array.from({ length: 20 }, (_, i) => video('feed', i + 1)),
 			continuation: null
 		})
 	);
-	await page.route('**/api/v0/settings', (route) =>
+	await page.route('**/api/v1/settings', (route) =>
 		json(route, {
 			video_codecs: [],
 			max_quality: null,
@@ -116,8 +116,8 @@ async function mockApi(
 			home_sections: homeSections
 		})
 	);
-	await page.route('**/api/v0/history/continue?*', (route) => json(route, []));
-	await page.route('**/api/v0/progress?*', (route) => json(route, []));
+	await page.route('**/api/v1/history/continue?*', (route) => json(route, []));
+	await page.route('**/api/v1/progress?*', (route) => json(route, []));
 }
 
 test('guests see trending rows and empty or failing ones are hidden', async ({ page }) => {
@@ -217,7 +217,7 @@ test('signed-in users can remove videos from continue watching', async ({ page }
 	await mockApi(page, { signedIn: true });
 	let continued = [video('cont', 1), video('cont', 2)];
 	const dismissed: string[] = [];
-	await page.route('**/api/v0/history/continue?*', (route) =>
+	await page.route('**/api/v1/history/continue?*', (route) =>
 		json(
 			route,
 			continued.map((v) => ({
@@ -232,7 +232,7 @@ test('signed-in users can remove videos from continue watching', async ({ page }
 			}))
 		)
 	);
-	await page.route('**/api/v0/history/continue/*', (route) => {
+	await page.route('**/api/v1/history/continue/*', (route) => {
 		const id = new URL(route.request().url()).pathname.split('/').pop()!;
 		dismissed.push(`${route.request().method()} ${id}`);
 		continued = continued.filter((v) => v.id !== id);

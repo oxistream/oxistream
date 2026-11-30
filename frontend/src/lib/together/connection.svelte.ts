@@ -47,7 +47,7 @@ const FINAL_ERRORS: Partial<Record<RoomErrorCode, ConnectionStatus>> = {
 
 export function socketUrl(roomId: string, location: Location = window.location): string {
 	const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-	return `${scheme}//${location.host}/api/v0/rooms/${encodeURIComponent(roomId)}/ws`;
+	return `${scheme}//${location.host}/api/v1/rooms/${encodeURIComponent(roomId)}/ws`;
 }
 
 /** A room's WebSocket, reconnecting with backoff until the room is gone or the user left. */

@@ -17,7 +17,7 @@ use crate::auth::{CurrentUser, cookie};
 
 /// The token is the only credential, so this prefix is exempt from `OXISTREAM_REQUIRE_LOGIN`
 /// and redacted in request logs.
-pub const ATOM_FEED_PREFIX: &str = "/api/v0/feed/atom/";
+pub const ATOM_FEED_PREFIX: &str = "/api/v1/feed/atom/";
 const ATOM_FEED_LIMIT: u32 = 50;
 const ATOM_FEED_CACHE: &str = "private, max-age=300";
 
