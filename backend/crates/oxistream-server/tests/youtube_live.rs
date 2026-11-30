@@ -577,16 +577,32 @@ async fn shorts_discovery_paginates() {
 async fn short_details_link_the_full_video() {
     let (status, json) = get_json("/api/v1/shorts/sHpEqeSByPI").await;
     assert_eq!(status, StatusCode::OK, "{json}");
-    assert_eq!(json["linked_video"]["id"], "q6fgVVmdpgY");
+    // Creators can change which video a short links, so only check that it is a full video.
+    let linked = json["linked_video"]["id"].as_str().expect("linked video");
+    assert!(is_video_id(linked) && linked != "sHpEqeSByPI", "{json}");
     assert!(
         json["linked_video"]["title"]
             .as_str()
             .is_some_and(|t| !t.is_empty())
     );
+    let (status, video) = get_json(&format!("/api/v1/videos/{linked}")).await;
+    assert_eq!(status, StatusCode::OK, "{video}");
+    assert_eq!(video["id"], linked);
+    assert!(
+        video["duration_seconds"].as_u64().is_some_and(|d| d > 0),
+        "{video}"
+    );
 
     let (status, json) = get_json("/api/v1/shorts/kQO5P-qsyiA").await;
     assert_eq!(status, StatusCode::OK, "{json}");
     assert!(json["linked_video"].is_null(), "{json}");
+}
+
+fn is_video_id(id: &str) -> bool {
+    id.len() == 11
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 fn has_disclosure(json: &Value, kind: &str) -> bool {
