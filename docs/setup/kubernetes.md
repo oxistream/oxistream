@@ -4,23 +4,17 @@ The Helm chart in [`deploy/helm/oxistream`](https://github.com/oxistream/oxistre
 
 ## Install
 
-From the repository:
+Releases publish the chart as an OCI artifact, with the same version as the image. Pick `X.Y.Z` from [GitHub Releases](https://github.com/oxistream/oxistream/releases):
 
 ```sh
-helm install oxistream ./deploy/helm/oxistream \
-  --set image.repository=ghcr.io/OWNER/oxistream \
+helm install oxistream oci://ghcr.io/oxistream/charts/oxistream --version X.Y.Z \
   --set database.url='postgres://oxistream:secret@postgres:5432/oxistream' \
   --set config.OXISTREAM_PUBLIC_URL=https://oxistream.example.com
 ```
 
-Releases also publish the chart as an OCI artifact:
+The image is `ghcr.io/oxistream/oxistream`, and its tag defaults to the chart's `appVersion`, so the chart version pins the image. Migrations run at startup. The first local account to register becomes admin.
 
-```sh
-helm install oxistream oci://ghcr.io/OWNER/charts/oxistream --version X.Y.Z \
-  --set image.repository=ghcr.io/OWNER/oxistream ...
-```
-
-`image.repository` is required. The image tag defaults to the chart's `appVersion`. Migrations run at startup. The first local account to register becomes admin.
+To upgrade, run `helm upgrade` with the new `--version` and the same values. Read the [release notes](https://github.com/oxistream/oxistream/releases) before a new major version.
 
 ## With CloudNativePG
 
@@ -30,9 +24,8 @@ With the [CloudNativePG operator](https://cloudnative-pg.io/docs/current/install
 kubectl apply -f deploy/helm/oxistream/examples/cnpg-cluster.yaml
 kubectl create secret generic oxistream-proxy \
   --from-literal=proxy-secret="$(openssl rand -base64 48)"
-helm install oxistream ./deploy/helm/oxistream \
-  -f deploy/helm/oxistream/examples/values-cnpg.yaml \
-  --set image.repository=ghcr.io/OWNER/oxistream
+helm install oxistream oci://ghcr.io/oxistream/charts/oxistream --version X.Y.Z \
+  -f deploy/helm/oxistream/examples/values-cnpg.yaml
 ```
 
 [`examples/cnpg-cluster.yaml`](https://github.com/oxistream/oxistream/blob/main/deploy/helm/oxistream/examples/cnpg-cluster.yaml) creates a PostgreSQL 18 `Cluster` named `oxistream-db` with database and owner `oxistream`.
@@ -45,7 +38,7 @@ With `database.cnpgCluster: oxistream-db`, the chart reads the `uri` key of the 
 
 | Value | Default | Description |
 | --- | --- | --- |
-| `image.repository` | `""` | Required. |
+| `image.repository` | `ghcr.io/oxistream/oxistream` | |
 | `image.tag` / `image.digest` | appVersion / `""` | The digest wins when set. |
 | `replicaCount` | `1` | See [multiple replicas](#multiple-replicas). |
 | `config` | `OXISTREAM_LOG_FORMAT: json` | Non-secret `OXISTREAM_*` variables from [Configuration](../configuration.md), rendered into a ConfigMap. Other keys, and the three secrets below, are rejected. |

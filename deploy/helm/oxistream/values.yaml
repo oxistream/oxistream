@@ -1,8 +1,7 @@
 # Default values for oxistream.
 
 image:
-  # Required, e.g. ghcr.io/OWNER/oxistream.
-  repository: ""
+  repository: ghcr.io/oxistream/oxistream
   # Defaults to the chart's appVersion.
   tag: ""
   # Takes precedence over tag, e.g. sha256:...

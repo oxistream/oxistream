@@ -1,6 +1,6 @@
 # Docker Compose
 
-Runs Oxistream with PostgreSQL 18, on `127.0.0.1:8080` by default.
+Runs the released image `ghcr.io/oxistream/oxistream:1` with PostgreSQL 18, on `127.0.0.1:8080` by default. Set `OXISTREAM_IMAGE` in `.env` to pin a version.
 
 ```sh
 cp .env.example .env

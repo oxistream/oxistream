@@ -12,7 +12,7 @@ cp .env.example .env
 docker compose up -d
 ```
 
-If the image does not exist locally, the first `up` builds it from the repository. To use a published image, set `OXISTREAM_IMAGE=ghcr.io/OWNER/oxistream:X.Y.Z` in `.env`.
+Compose runs the released image `ghcr.io/oxistream/oxistream:1`, which follows all 1.x releases. To pin a version, set `OXISTREAM_IMAGE=ghcr.io/oxistream/oxistream:X.Y.Z` in `.env`. [Image tags](docker.md#images) lists the options.
 
 Open `http://localhost:8080`. The first local account to register becomes admin.
 
@@ -24,7 +24,7 @@ Two variables only affect Compose:
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `OXISTREAM_IMAGE` | `oxistream:local` | Image to run. Built from the repository if it does not exist. |
+| `OXISTREAM_IMAGE` | `ghcr.io/oxistream/oxistream:1` | Image to run. |
 | `OXISTREAM_PUBLISH` | `127.0.0.1:8080` | Host binding of port 8080. `8080` exposes it on all interfaces. |
 
 !!! note "Plain HTTP"
@@ -43,12 +43,15 @@ Both containers run with `no-new-privileges` and all capabilities dropped. The a
 
 ## Upgrade
 
-Migrations run at startup.
+Migrations run at startup. With a pinned version, change `OXISTREAM_IMAGE` in `.env` first, then:
 
 ```sh
-git pull && docker compose up -d --build        # image built from source
-docker compose pull && docker compose up -d     # published image
+docker compose pull && docker compose up -d
 ```
+
+## Build from source
+
+Uncomment the `build` section in `compose.yaml`, set `OXISTREAM_IMAGE=oxistream:local` in `.env`, and run `git pull && docker compose up -d --build`.
 
 A new PostgreSQL minor version only needs a new tag. A major upgrade needs a dump and restore, or `pg_upgrade`.
 
