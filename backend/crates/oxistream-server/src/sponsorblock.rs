@@ -22,7 +22,6 @@ const ERROR_TTL: Duration = Duration::from_mins(1);
 const CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(5);
 const MAX_RESPONSE_BYTES: usize = 8 * 1024 * 1024;
-const USER_AGENT: &str = concat!("Oxistream/", env!("CARGO_PKG_VERSION"));
 const ACTION_TYPES: &str = r#"["skip","poi","full"]"#;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, ToSchema)]
@@ -169,7 +168,7 @@ impl SponsorBlock {
         }
         let http = reqwest::Client::builder()
             .tls_backend_preconfigured(crate::proxy::tls_config()?)
-            .user_agent(USER_AGENT)
+            .user_agent(format!("Oxistream/{}", crate::VERSION))
             .connect_timeout(CONNECT_TIMEOUT)
             .timeout(REQUEST_TIMEOUT)
             .build()?;

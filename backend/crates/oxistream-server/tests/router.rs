@@ -24,7 +24,7 @@ async fn instance_reports_name_and_version() {
     assert_eq!(status, StatusCode::OK);
     let json: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(json["name"], "Oxistream");
-    assert_eq!(json["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(json["version"], oxistream_server::VERSION);
 }
 
 #[tokio::test]

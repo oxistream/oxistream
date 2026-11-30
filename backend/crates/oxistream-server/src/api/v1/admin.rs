@@ -416,7 +416,7 @@ async fn status(State(state): State<AppState>, _admin: AdminUser) -> Json<AdminS
     let config = state.auth.config();
     let now = OffsetDateTime::now_utc();
     Json(AdminStatus {
-        version: env!("CARGO_PKG_VERSION"),
+        version: crate::VERSION,
         git_sha: GIT_SHA.filter(|sha| !sha.is_empty()),
         started_at: state.started_at,
         uptime_seconds: u64::try_from((now - state.started_at).whole_seconds()).unwrap_or(0),
