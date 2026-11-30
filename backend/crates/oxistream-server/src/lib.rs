@@ -40,6 +40,12 @@ pub mod youtube;
 
 pub use config::Config;
 
+/// Release version, injected by the release build; falls back to the fixed crate version.
+pub const VERSION: &str = match option_env!("OXISTREAM_VERSION") {
+    Some(version) if !version.is_empty() => version,
+    _ => env!("CARGO_PKG_VERSION"),
+};
+
 #[derive(Clone)]
 pub struct AppState {
     pub db: PgPool,

@@ -40,9 +40,11 @@ ENV CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=x86_64-linux-gnu-gcc \
 WORKDIR /src/backend
 COPY backend/ ./
 COPY --from=frontend /src/frontend/build /src/frontend/build
-# Read at compile time by the admin status page.
+# Read at compile time; the release workflow sets the version.
+ARG VERSION=""
 ARG OXISTREAM_GIT_SHA=""
-ENV OXISTREAM_GIT_SHA=$OXISTREAM_GIT_SHA
+ENV OXISTREAM_VERSION=$VERSION \
+    OXISTREAM_GIT_SHA=$OXISTREAM_GIT_SHA
 RUN --mount=type=cache,id=cargo-registry,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,id=cargo-git,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,id=cargo-target,target=/src/backend/target,sharing=locked \

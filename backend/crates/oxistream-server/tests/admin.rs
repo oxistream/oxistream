@@ -429,7 +429,7 @@ async fn reports_instance_status() {
     .await;
     assert_eq!(reply.status, StatusCode::OK, "{}", reply.json);
     let status = reply.json;
-    assert_eq!(status["version"], env!("CARGO_PKG_VERSION"));
+    assert_eq!(status["version"], oxistream_server::VERSION);
     assert_eq!(status["database"]["reachable"], true);
     assert!(status["database"]["version"].is_string());
     assert_eq!(status["counts"]["users"], 2);

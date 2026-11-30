@@ -47,7 +47,9 @@ impl Modify for SessionCookie {
 }
 
 fn split() -> (Router<AppState>, Spec) {
-    OpenApiRouter::with_openapi(ApiDoc::openapi())
+    let mut doc = ApiDoc::openapi();
+    crate::VERSION.clone_into(&mut doc.info.version);
+    OpenApiRouter::with_openapi(doc)
         .nest("/api/v1", v1::router())
         .split_for_parts()
 }

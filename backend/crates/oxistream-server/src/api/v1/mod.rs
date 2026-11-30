@@ -99,7 +99,7 @@ async fn instance(State(state): State<AppState>) -> Json<InstanceInfo> {
     let config = state.auth.config();
     Json(InstanceInfo {
         name: "Oxistream",
-        version: env!("CARGO_PKG_VERSION"),
+        version: crate::VERSION,
         auth: AuthCapabilities {
             local_enabled: config.local_enabled,
             registration_enabled: config.local_enabled && config.registration_enabled,
