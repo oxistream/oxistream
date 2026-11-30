@@ -65,14 +65,14 @@ The root `Dockerfile` builds the frontend and the server, and downloads a pinned
 
 ```sh
 docker buildx build --platform linux/amd64,linux/arm64 \
-  --build-arg VERSION="$(git describe --tags --always)" \
+  --build-arg VERSION="$(git describe --tags --always | sed 's/^v//')" \
   --build-arg OXISTREAM_GIT_SHA="$(git rev-parse HEAD)" \
   -t oxistream .
 ```
 
 | Build argument | Description |
 | --- | --- |
-| `VERSION` | `org.opencontainers.image.version` label. Default `dev`; release builds set the release version. |
+| `VERSION` | Version the server reports (instance info, admin status page, OpenAPI) and the `org.opencontainers.image.version` label. Without it, the server reports `0.0.0` and the label is `dev`; release builds set the release version. |
 | `OXISTREAM_GIT_SHA` | Commit, compiled in for the admin status page. |
 | `SOURCE_URL` | `org.opencontainers.image.source` label. |
 | `BOTGUARD_VERSION`, `BOTGUARD_SHA256_AMD64`, `BOTGUARD_SHA256_ARM64` | `rustypipe-botguard` release and checksums. |
